@@ -83,7 +83,7 @@ document.getElementById('page-slowstock')?.addEventListener('click', async (e) =
     const onOffer = slowData.items.filter(i => i.regular_price !== null || ticked.includes(i.id));
     if (!onOffer.length) return showToast('Put items on offer (or tick some) first.', 'error');
     openWhatsApp('', [`*Offers this week at Baraka West Mini Hardware* 🎉`, ...onOffer.map(i => `• ${i.name} — ${i.regular_price !== null ? `${money(i.price)} (was ${money(i.regular_price)})` : money(i.price)}`),
-      '', 'Kabarnet Branch (Referral Hospital Road) & Stadium Branch. Call/WhatsApp 0723 068 125.', 'https://baraka-website-six.vercel.app'].join('\n'));
+      '', 'Kabarnet Branch (Referral Hospital Road) & Stadium Branch. Call/WhatsApp 0723 068 125.', 'https://barakaminihardware.co.ke'].join('\n'));
   }
 });
 
@@ -244,7 +244,7 @@ function receiptBytes(r) {
   cmd(0x1b, 0x45, 1, 0x1d, 0x21, 0x01); enc(pad('TOTAL KSh', Math.round(Number(r.total)).toLocaleString())); cmd(0x1d, 0x21, 0x00, 0x1b, 0x45, 0);
   enc(r.paid ? `Paid: ${String(r.method || '').toUpperCase()}` : 'To pay later');
   if (r.customer?.name) enc(`Customer: ${r.customer.name}`);
-  cmd(0x1b, 0x61, 1); enc(''); enc('Asante! Karibu tena.'); enc('baraka-website-six.vercel.app'); cmd(0x0a, 0x0a, 0x0a, 0x1d, 0x56, 0x42, 0x00);
+  cmd(0x1b, 0x61, 1); enc(''); enc('Asante! Karibu tena.'); enc('barakaminihardware.co.ke'); cmd(0x0a, 0x0a, 0x0a, 0x1d, 0x56, 0x42, 0x00);
   return new Uint8Array(lines);
 }
 async function printReceipt(r) {

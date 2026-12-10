@@ -669,7 +669,7 @@ async function run() {
   r = await call(business, { method: 'PUT', query: { resource: 'site', part: 'review', id: 1 }, body: { is_approved: true }, headers: as(token) });
   assert(r.statusCode === 200 && r._json.is_approved === true, 'review approved');
   r = await call(business, { method: 'POST', query: { resource: 'site', part: 'review-link' }, body: { customer_id: customerId }, headers: as(cashierToken) });
-  assert(r.statusCode === 200 && r._json.url.startsWith('https://baraka-website-six.vercel.app/?review=') && r._json.url.endsWith(encodeURIComponent(tok1)), 'review link uses the customer\'s private link');
+  assert(r.statusCode === 200 && r._json.url.startsWith('https://barakaminihardware.co.ke/?review=') && r._json.url.endsWith(encodeURIComponent(tok1)), 'review link uses the customer\'s private link');
 
   console.log('\n== Customer deposits ==');
   mockDb._tables.customer_deposits = [];

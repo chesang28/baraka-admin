@@ -195,7 +195,7 @@ document.getElementById('price-list-btn')?.addEventListener('click', async () =>
         <div class="p">${money(price)}</div><div class="u">per ${escapeHtml(p.unit || 'piece')}${p.size ? ' · ' + escapeHtml(p.size) : ''}</div>
         ${mode === 'both' && trade ? `<div class="t">Trade: ${money(trade)}</div>` : ''}
         <svg class="bc" data-code="${escapeHtml(p.barcode || `BW${String(p.id).padStart(5, '0')}`)}"></svg>
-        ${m.form.elements.qr?.checked ? `<div class="qr" data-url="${escapeHtml((typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://baraka-website-six.vercel.app') + '/?p=' + Number(p.id))}" style="display:flex; justify-content:center; margin:4px 0;"></div><div class="u">Scan for photos &amp; colours</div>` : ''}
+        ${m.form.elements.qr?.checked ? `<div class="qr" data-url="${escapeHtml((typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://barakaminihardware.co.ke') + '/?p=' + Number(p.id))}" style="display:flex; justify-content:center; margin:4px 0;"></div><div class="u">Scan for photos &amp; colours</div>` : ''}
         <div class="u" style="margin-top:2px;">${SHOP.name}</div></div>`;
     }).join('')}</div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"><\/script>
