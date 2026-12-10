@@ -108,7 +108,7 @@ function applyFeatures() {
   const hide = (sel, off) => document.querySelectorAll(sel).forEach(el => el.classList.toggle('feature-off-el', off));
   hide('#till-cut', !featureOn('cut')); hide('#till-service', !featureOn('services')); hide('#till-return', !featureOn('returns'));
   hide('#till-hold, #till-held', !featureOn('hold')); hide('#pos-referral, #ref-chip', !featureOn('referrals'));
-  hide('#designs-card', !featureOn('designs'));
+  hide('#designs-card', !featureOn('designs')); hide('#till-layby', !featureOn('layaways'));
   hide('#till-deliver', !featureOn('deliveries')); const dl = document.getElementById('till-deliver')?.closest('label'); if (dl) dl.classList.toggle('feature-off-el', !featureOn('deliveries'));
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.feature-off-el{display:none !important;}</style>');

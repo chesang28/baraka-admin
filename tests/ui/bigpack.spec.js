@@ -57,7 +57,7 @@ module.exports = async function (BASE) {
   await page.waitForTimeout(500);
   ok(await page.isVisible('#pos-lpo'), 'LPO box shows for a school');
   await page.fill('#pos-lpo', 'LPO/2026/118'); await page.fill('#pos-referral', 'jane482');
-  await page.selectOption('#pos-payment', 'mpesa'); await page.waitForTimeout(200);
+  await page.click('[data-pay="mpesa"]'); await page.waitForTimeout(200);
   await page.click('#stk-btn'); await page.waitForTimeout(300);
   ok((await page.textContent('#stk-note')).includes('Waiting'), 'till waits while the customer enters their PIN');
   await page.waitForTimeout(7000);

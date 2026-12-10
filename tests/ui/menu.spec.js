@@ -47,7 +47,7 @@ module.exports = async function (BASE) {
   ok(!(await page.isVisible('#till-tools')) && !(await page.isVisible('#till-hold')), 'till: extras folded under "More options"');
   await page.click('#till-more-btn');
   ok(await page.isVisible('#till-tools') && await page.isVisible('#till-hold'), '"More options" shows cut, service, return, hold');
-  await page.selectOption('#pos-payment', 'mpesa');
+  await page.click('[data-pay="mpesa"]');
   // Switches
   await page.click('#my-settings-btn'); await page.click('#features-btn'); await page.waitForTimeout(300);
   const md = page.locator('.modal-backdrop.open').last();

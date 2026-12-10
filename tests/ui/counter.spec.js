@@ -95,7 +95,7 @@ module.exports = async function (BASE) {
   await page.evaluate(() => { posCart[0].qty = 5; renderPosCart(); }); await page.waitForTimeout(200);
   ok((await page.textContent('#pos-cart-total')).includes('90'), '5 kg of cement at KSh 18/kg = KSh 90');
   orderDelay = 1500;
-  await page.selectOption('#pos-payment', 'cash');
+  await page.click('[data-pay="cash"]');
   await page.click('#pos-confirm-btn'); await page.waitForTimeout(200);
   ok((await page.textContent('#pos-confirm-btn')).includes('Saving sale'), 'the Confirm button says "Saving sale…" straight away');
   await page.waitForTimeout(1800);

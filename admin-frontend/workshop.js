@@ -196,7 +196,7 @@ async function renderLayaways(filter = 'open') {
       <button class="pill ${filter === 'all' ? 'active' : ''}" data-lb-filter="all">All</button></div>
     <div id="lb-list"><p style="color:var(--muted)">Loading…</p></div>`;
   page.querySelectorAll('[data-lb-filter]').forEach(b => b.addEventListener('click', () => renderLayaways(b.dataset.lbFilter)));
-  document.getElementById('new-layby-btn').addEventListener('click', newLayaway);
+  document.getElementById('new-layby-btn').addEventListener('click', () => newLayaway());
   try { laybyCache = await api(`/business?resource=layaways${filter === 'open' ? '&open=1' : ''}`); } catch (err) { return showToast(err.message, 'error'); }
   const list = document.getElementById('lb-list');
   if (!laybyCache.length) { list.innerHTML = `<div class="card"><p style="color:var(--muted); font-size:14px;">No lay-bys ${filter === 'open' ? 'being paid' : 'yet'}. Good for mattresses and sofa sets — the customer pays over a few weeks.</p></div>`; return; }
@@ -221,9 +221,9 @@ async function renderLayaways(filter = 'open') {
   }).join('');
 }
 
-async function newLayaway() {
+async function newLayaway(preset = {}) {
   await ensureCustomers();
-  const lines = [];
+  const lines = (preset.lines || []).map(l => ({ ...l }));
   const m = openModal({ title: 'New lay-by (lipa pole pole)', submitLabel: 'Set aside & save', wide: true,
     body: `${customerFields()}${pickerHtml('Items to set aside')}<div id="lb-lines" style="margin-bottom:10px;"></div>
       <div class="field"><label>Pay in full by (optional)</label><input name="due_date" type="date" min="${todayKE()}"></div>${payFields('Deposit now (KSh)')}`,
@@ -234,7 +234,8 @@ async function newLayaway() {
         phone: f('phone'), due_date: f('due_date') || null, deposit: f('deposit'), method: f('method'),
         items: lines.map(l => ({ product_id: l.id, quantity: l.qty, price: l.price })) }) });
       showToast(`LB-${r.layaway_id} saved — items set aside (${money(r.total_amount)}).`);
-      allProducts = []; renderLayaways('open');
+      allProducts = [];
+      if (preset.onSaved) preset.onSaved(r); else renderLayaways('open');
     } });
   fillFromCustomer(m.form);
   const draw = () => {
@@ -251,7 +252,13 @@ async function newLayaway() {
     if (q !== undefined || pr !== undefined) draw();
   });
   m.form.addEventListener('click', (e) => { const x = e.target.closest('[data-lb-x]'); if (x) { lines.splice(Number(x.dataset.lbX), 1); draw(); } });
+  const c = preset.customer;
+  if (c) { m.form.elements.customer_id.value = String(c.id); m.form.elements.customer_name.value = c.name || ''; m.form.elements.phone.value = c.phone || ''; }
+  if (preset.method && [...m.form.elements.method.options].some(o => o.value === preset.method)) m.form.elements.method.value = preset.method;
+  draw();
+  if (lines.length) m.form.elements.deposit.focus();
 }
+window.newLayaway = newLayaway;
 
 document.getElementById('page-layaways')?.addEventListener('click', (e) => {
   const pay = e.target.closest('[data-lb-pay]'), wa = e.target.closest('[data-lb-wa]'), cancel = e.target.closest('[data-lb-cancel]');

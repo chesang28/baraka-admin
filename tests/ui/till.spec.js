@@ -37,6 +37,7 @@ module.exports = async function (BASE) {
     if (res === 'delivery-areas') return J([{ area: 'Kabarnet town', fee: 200, days: 'same day' }, { area: 'Marigat', fee: 600 }]);
     if (res === 'mpesa-code') return J({ used: q.get('code') === 'SKL2ABCDE1', order_number: '#1020', at: '2026-11-25' });
     if (res === 'branches') return J([{ id: 1, name: 'Kabarnet Branch', short_name: 'Kabarnet', is_main: true, is_active: true }, { id: 2, name: 'Stadium Branch', short_name: 'Stadium', is_active: true }]);
+    if (res === 'layaways' && m === 'POST') return J({ layaway_id: 12, total_amount: 4000 }, 201);
     if (res === 'deposits') return J(q.get('customer_id') ? { balance: 0, history: [], loyalty: { enabled: false } } : []);
     return J([]);
   });
@@ -74,7 +75,7 @@ module.exports = async function (BASE) {
   await page.click('#till-deliver'); md = page.locator('.modal-backdrop.open').last(); await page.waitForTimeout(300);
   await md.locator('select[name=area]').selectOption('1'); await md.locator('input[name=address]').fill('Near the market'); await md.locator('button[type=submit]').click(); await page.waitForTimeout(300);
   ok((await total()).includes('1,550'), 'delivery to Marigat adds KSh 600: total 1,550');
-  await page.selectOption('#pos-payment', 'split');
+  await page.click('[data-pay="split"]');
   await page.fill('#split-cash', '500'); await page.fill('#split-mpesa', '700');
   ok((await page.textContent('#split-left')).includes('350') && (await page.textContent('#split-left')).includes('Kiprop'), 'split: KSh 350 still to pay, owed by Kiprop');
   await page.click('#pos-confirm-btn'); await page.waitForTimeout(800);
@@ -105,7 +106,7 @@ module.exports = async function (BASE) {
   ok((await md.locator('#cut-result').textContent()).includes('2.5'), '250 cm of velvet = 2.5 m');
   await md.locator('button[type=submit]').click(); await page.waitForTimeout(200);
   // M-Pesa SMS
-  await page.selectOption('#pos-payment', 'mpesa');
+  await page.click('[data-pay="mpesa"]');
   dialogAnswer = 'SKL2ABCDE1 Confirmed. You have received Ksh3,200.00 from JOHN KIPTOO 0712345678 on 27/11/26 at 10:15 AM';
   await page.click('#mpesa-paste'); await page.waitForTimeout(500);
   const note = await page.textContent('#mpesa-note');
@@ -123,11 +124,29 @@ module.exports = async function (BASE) {
   const ret = posts.filter(p => p.p.includes('action=return')).pop()?.body;
   ok(ret && ret.lines[0].item_id === 401 && ret.lines[0].quantity === 2 && ret.refund === 'cash', 'return sent (2 × velvet, exchange)');
   await page.evaluate(() => addToPosCart(2)); await page.waitForTimeout(300);
-  await page.selectOption('#pos-payment', 'cash');
+  await page.click('[data-pay="cash"]');
   ok((await page.textContent('#cash-change')).includes('take only') && (await page.textContent('#cash-change')).includes('800'), 'exchange: foam 2,400 − returned 1,600 → take only KSh 800');
   await page.click('#pos-confirm-btn'); await page.waitForTimeout(600);
   const ex = posts.filter(p => p.p === '/api/orders').pop()?.body;
   ok(ex && ex.payments.length === 1 && ex.payments[0].amount === 2400, 'exchange sale records the full 2,400 (1,600 back in + 800 new)');
+  // Payment buttons instead of a dropdown
+  ok(!(await page.isVisible('#pos-payment')) && await page.locator('#pay-pills [data-pay]').count() === 5, 'payment shows as 5 buttons, no dropdown');
+  await page.click('[data-pay="credit"]'); await page.waitForTimeout(200);
+  ok(await page.getAttribute('[data-pay="credit"]', 'aria-pressed') === 'true' && await page.isVisible('#pos-customer-field'), 'tapping Credit selects it and asks for the customer');
+  await page.evaluate(() => { document.getElementById('pos-payment').value = 'bank'; });
+  ok(await page.getAttribute('[data-pay="bank"]', 'aria-pressed') === 'true', 'buttons follow when another script changes the method');
+  // Lipa pole pole from the till: deposit + set aside
+  await page.evaluate(() => { posCart = []; addToPosCart(1); posCart[0].qty = 5; renderPosCart(); });
+  await page.click('#till-layby'); await page.waitForTimeout(600);
+  md = page.locator('.modal-backdrop.open').last();
+  ok((await md.textContent()).includes('Velvet Grey') && (await md.textContent()).includes('4,000'), 'lay-by opens with the sale already in it (5 m velvet = 4,000)');
+  await md.locator('input[name=customer_name]').fill('Chebet');
+  await md.locator('input[name=deposit]').fill('1500');
+  ok(await md.locator('select[name=method]').inputValue() === 'bank', 'deposit method follows the till choice (bank)');
+  await md.locator('button[type=submit]').click(); await page.waitForTimeout(700);
+  const lb = posts.filter(p => p.p.includes('resource=layaways')).pop()?.body;
+  ok(lb && lb.deposit === '1500' && lb.items[0].product_id === 1 && lb.items[0].quantity === 5 && lb.items[0].price === 800 && lb.customer_name === 'Chebet', 'lay-by saved with KSh 1,500 deposit and the goods');
+  ok(await page.evaluate(() => posCart.length) === 0, 'the till is cleared for the next customer');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close();
   return f;
