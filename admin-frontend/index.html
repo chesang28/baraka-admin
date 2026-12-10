@@ -152,6 +152,10 @@
   .filter-pills{display:flex; gap:8px; flex-wrap:wrap;}
   .pill{padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--paper); font-size:12.5px; font-weight:600; color:var(--charcoal); white-space:nowrap;}
   .pill.active{background:var(--primary-bg); color:var(--primary-fg); border-color:var(--primary-bg);}
+  /* Pills that hold a radio (Appearance etc.): keep the pill look, not the plain form-label look. */
+  .field .filter-pills label.pill{display:inline-flex; align-items:center; gap:6px; padding:9px 16px; margin:0; font-size:14px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--charcoal);}
+  .field .filter-pills label.pill.active{color:var(--primary-fg); background:var(--primary-bg); border-color:var(--primary-bg);}
+  .field .filter-pills label.pill:has(input:focus-visible){outline:2px solid var(--gold); outline-offset:2px;}
 
   /* ── Table ─────────────────────────────────────────────── */
   .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
