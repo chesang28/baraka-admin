@@ -131,6 +131,7 @@ module.exports = async function (BASE) {
   ok(ex && ex.payments.length === 1 && ex.payments[0].amount === 2400, 'exchange sale records the full 2,400 (1,600 back in + 800 new)');
   // Payment buttons instead of a dropdown
   ok(!(await page.isVisible('#pos-payment')) && await page.locator('#pay-pills [data-pay]').count() === 5, 'payment shows as 5 buttons, no dropdown');
+  await page.getByRole('button', { name: 'Close', exact: true }).last().click().catch(() => {}); await page.waitForTimeout(300);
   await page.click('[data-pay="credit"]'); await page.waitForTimeout(200);
   ok(await page.getAttribute('[data-pay="credit"]', 'aria-pressed') === 'true' && await page.isVisible('#pos-customer-field'), 'tapping Credit selects it and asks for the customer');
   await page.evaluate(() => { document.getElementById('pos-payment').value = 'bank'; });

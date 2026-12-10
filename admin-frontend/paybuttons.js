@@ -11,7 +11,7 @@
     #pay-pills button { padding:11px 6px; border:1px solid var(--line); border-radius:10px; background:transparent; color:inherit;
       font:inherit; font-size:14px; font-weight:600; cursor:pointer; line-height:1.15; }
     #pay-pills button small { display:block; font-size:11px; font-weight:400; opacity:.75; margin-top:2px; }
-    #pay-pills button[aria-pressed="true"] { background:var(--gold, #C9A063); border-color:var(--gold, #C9A063); color:#1c1510; }
+    #pay-pills button[aria-pressed="true"] { background:var(--primary-bg); border-color:var(--primary-bg); color:var(--primary-fg); }
     #pay-pills button:focus-visible { outline:2px solid var(--gold, #C9A063); outline-offset:2px; }
     #till-layby { width:100%; margin:-4px 0 12px; }
   </style>`);
