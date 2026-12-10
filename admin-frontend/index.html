@@ -146,6 +146,8 @@
   .stat-card .sub{font-size:12.5px; color:var(--muted); margin-top:4px;}
   .stat-card{min-width:0;} .stat-card .value{overflow-wrap:anywhere;}
   @media (max-width:420px){ .stat-card{padding:14px;} .stat-card .value{font-size:21px;} }
+  /* Sale lines on small phones: name and price on their own line, quantity and total below. */
+  @media (max-width:480px){ #pos-cart-list > div{flex-wrap:wrap !important; row-gap:6px;} #pos-cart-list > div > div:first-child{flex:1 1 100% !important;} #pos-cart-list > div > div:first-child > div:first-child{white-space:normal !important;} #pos-cart-list > div > div:nth-child(3){flex:1;} }
   /* Small tables written in the page (not the big lists) fit the screen instead of being 600px wide. */
   table[style]:not([style*="min-width"]){min-width:0;}
   /* Boxes inside little grids (price lists, delivery fees) shrink with the phone. */

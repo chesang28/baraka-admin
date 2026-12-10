@@ -13,7 +13,7 @@ window.STARTER_CATALOGUE = [
   { name: 'Mattress cover (zip) 4x6', category: 'Mattresses & Cushions', unit: 'piece' },
   // Fabrics & leather
   ...['Velvet', 'Crushed velvet', 'Suede', 'Chenille', 'Linen-look', 'Jacquard', 'Leatherette (PU)', 'Curtain fabric', 'Sheer curtain', 'Blackout curtain', 'Lining (calico)', 'Canvas', 'Mattress ticking']
-    .map(n => ({ name: n, category: n.startsWith('Leatherette') ? 'Elite Furniture Leather' : 'Premium Fabrics', unit: 'metre', units: [{ name: 'roll (50 m)', factor: 50 }] })),
+    .map(n => ({ name: n, category: n.startsWith('Leatherette') ? 'Elite Furniture Leather' : 'Premium Fabrics', unit: 'metre' })),
   { name: 'Genuine leather hide', category: 'Elite Furniture Leather', unit: 'piece' },
   { name: 'PVC leather (marine)', category: 'Elite Furniture Leather', unit: 'metre' },
   // Upholstery supplies
@@ -21,7 +21,7 @@ window.STARTER_CATALOGUE = [
   { name: 'Upholstery staples (box)', category: 'Other', unit: 'box' },
   { name: 'Upholstery tacks / nails', category: 'Other', unit: 'kg', units: [{ name: '¼ kg', factor: 0.25 }] },
   { name: 'Decorative nail heads (box)', category: 'Other', unit: 'box' },
-  { name: 'Webbing (rubber)', category: 'Other', unit: 'metre', units: [{ name: 'roll', factor: 50 }] },
+  { name: 'Webbing (rubber)', category: 'Other', unit: 'metre' },
   { name: 'Jute webbing', category: 'Other', unit: 'metre' },
   { name: 'Hessian', category: 'Other', unit: 'metre' },
   { name: 'Wadding / batting', category: 'Other', unit: 'metre' },

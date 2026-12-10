@@ -186,7 +186,7 @@ const MAIN_LABEL = (v) => ({ piece: 'piece', metre: 'metre', roll: 'roll', kg: '
   unit.closest('.field-row, .field').insertAdjacentHTML('afterend', `<div class="field" id="product-units-field"><label>Also sold as (optional)</label>
     <div id="product-units"></div><button type="button" class="btn btn-ghost btn-sm" style="width:auto; margin-top:4px;" id="product-unit-add">+ Another way of selling it</button>
     <div id="units-tip" style="font-size:12.5px; margin-top:6px;"></div>
-    <div style="font-size:12px; color:var(--muted); margin-top:4px;">Examples: fabric sold per <b>metre</b>, also as 1 <b>roll</b> = 64 metres · upholstery nails sold per <b>kg</b>, also per <b>¼ kg</b> · zip sliders per <b>piece</b>, also per <b>dozen</b>.</div></div>`);
+    <div style="font-size:12px; color:var(--muted); margin-top:4px;">Examples: upholstery nails sold per <b>kg</b>, also per <b>¼ kg</b> · zip sliders per <b>piece</b>, also per <b>dozen</b>. Rolls of different lengths: keep it per <b>metre</b> and use <b>Whole roll</b> at the till.</div></div>`);
   document.getElementById('product-unit-add').onclick = () => addUnitRow();
   document.getElementById('units-tip').addEventListener('click', (e) => { const b = e.target.closest('#units-flip'); if (b) flipUnits({ target: b }); });
   unit.addEventListener('change', refreshUnitRows);
@@ -317,6 +317,47 @@ window.renderPosCart = renderPosCart = function () {
     if (unitLabel && item.altUnit) unitLabel.textContent = item.altUnit.name;
   });
 };
+// Whole roll: rolls are not all the same length, so the cashier picks the registered roll (or types its metres).
+const ROLL_UNITS = ['metre', 'm', 'ft', 'yard'];
+const _renderPosCartRoll = window.renderPosCart;
+window.renderPosCart = renderPosCart = function () {
+  _renderPosCartRoll.apply(this, arguments);
+  posCart.forEach(item => {
+    if (item.altUnit || !ROLL_UNITS.includes(String(item.unit))) return;
+    const remove = document.querySelector(`#pos-cart-list [onclick="removeFromPosCart(${item.product_id})"]`);
+    const info = remove?.parentElement?.querySelector('div > div:nth-child(2)');
+    if (!info || info.querySelector('[data-whole-roll]')) return;
+    info.insertAdjacentHTML('beforeend', ` · <button type="button" data-whole-roll="${Number(item.product_id)}" style="background:none; border:none; padding:0; color:var(--gold-deep); font-size:12px; font-weight:600; cursor:pointer; text-decoration:underline;">${item.rollLen === item.qty ? `1 roll · ${fmtQty(item.qty)} ${escapeHtml(window.unitShort ? unitShort(item.unit) : item.unit)}` : 'Whole roll'}</button>`);
+  });
+};
+document.getElementById('pos-cart-list')?.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-whole-roll]');
+  if (!b) return;
+  const item = posCart.find(i => i.product_id === Number(b.dataset.wholeRoll));
+  if (!item) return;
+  const u = window.unitShort ? unitShort(item.unit) : item.unit;
+  let rolls = [];
+  try { rolls = (await api(`/business?resource=rolls${window.sellingBranchId ? `&branch_id=${sellingBranchId()}` : ''}`)).filter(r => r.product_id === item.product_id && Number(r.remaining) > 0); } catch (_) {}
+  const m = openModal({ title: `Whole roll — ${item.name}`, submitLabel: 'Sell this roll',
+    body: `${rolls.length ? `<p style="font-size:13.5px; margin:-4px 0 8px;">Tap the roll the customer is taking:</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">${rolls.map(r => `<button type="button" class="btn btn-ghost btn-sm" style="width:auto;" data-roll-len="${Number(r.remaining)}">${escapeHtml(r.label || 'Roll')} · ${fmtQty(r.remaining)} ${escapeHtml(u)}</button>`).join('')}</div>`
+        : `<p style="font-size:13px; color:var(--muted); margin:-4px 0 8px;">Measure or read the length on the roll's label. (Register rolls on the Offcuts &amp; rolls page to pick them here.)</p>`}
+      <div class="field"><label>Length on this roll (${escapeHtml(u)})</label><input name="len" type="number" min="0.01" step="0.01" required value="${rolls.length === 1 ? Number(rolls[0].remaining) : ''}" placeholder="e.g. 46.5"></div>
+      <div id="roll-price" style="font-size:14px; font-weight:600;"></div>`,
+    onSubmit: async (form) => {
+      const len = Math.round(Number(form.elements.len.value) * 100) / 100;
+      if (!(len > 0)) throw new Error('Type the length on the roll.');
+      if (len > item.stock) throw new Error(`Only ${item.stock} ${u} of ${item.name} in stock.`);
+      item.qty = len;
+      item.rollLen = len;
+      renderPosCart();
+    } });
+  const len = m.form.elements.len;
+  const show = () => { const v = Number(len.value); document.getElementById('roll-price').textContent = v > 0 ? `${v} ${u} × ${money(window.posPrice ? posPrice(item) : item.price)} = ${money(Math.round(v * (window.posPrice ? posPrice(item) : item.price)))}` : ''; };
+  m.form.addEventListener('click', (ev) => { const r = ev.target.closest('[data-roll-len]'); if (r) { len.value = r.dataset.rollLen; show(); } });
+  len.addEventListener('input', show);
+  show();
+});
 document.getElementById('pos-cart-list')?.addEventListener('change', (e) => {
   const sel = e.target.closest('[data-unit-sel]');
   if (!sel) return;

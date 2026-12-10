@@ -37,6 +37,7 @@ module.exports = async function (BASE) {
     if (res === 'delivery-areas') return J([{ area: 'Kabarnet town', fee: 200, days: 'same day' }, { area: 'Marigat', fee: 600 }]);
     if (res === 'mpesa-code') return J({ used: q.get('code') === 'SKL2ABCDE1', order_number: '#1020', at: '2026-11-25' });
     if (res === 'branches') return J([{ id: 1, name: 'Kabarnet Branch', short_name: 'Kabarnet', is_main: true, is_active: true }, { id: 2, name: 'Stadium Branch', short_name: 'Stadium', is_active: true }]);
+    if (res === 'rolls') return J([{ roll_id: 7, product_id: 1, label: 'Roll A', length: 46.5, remaining: 31.5, unit: 'metre' }, { roll_id: 8, product_id: 1, label: 'Roll B', length: 38, remaining: 0, unit: 'metre' }]);
     if (res === 'layaways' && m === 'POST') return J({ layaway_id: 12, total_amount: 4000 }, 201);
     if (res === 'deposits') return J(q.get('customer_id') ? { balance: 0, history: [], loyalty: { enabled: false } } : []);
     return J([]);
@@ -148,6 +149,25 @@ module.exports = async function (BASE) {
   const lb = posts.filter(p => p.p.includes('resource=layaways')).pop()?.body;
   ok(lb && lb.deposit === '1500' && lb.items[0].product_id === 1 && lb.items[0].quantity === 5 && lb.items[0].price === 800 && lb.customer_name === 'Chebet', 'lay-by saved with KSh 1,500 deposit and the goods');
   ok(await page.evaluate(() => posCart.length) === 0, 'the till is cleared for the next customer');
+  // Whole roll: rolls vary in length, so the cashier picks the registered roll
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(() => allProducts.length) === 3, 'stock list reloads after the lay-by, so the next search works');
+  await page.evaluate(() => { posCart = []; addToPosCart(1); addToPosCart(3); }); await page.waitForTimeout(300);
+  ok(await page.locator('[data-whole-roll="1"]').count() === 1 && await page.locator('[data-whole-roll="3"]').count() === 0, '"Whole roll" shows on velvet (per metre), not on glue');
+  await page.click('[data-whole-roll="1"]'); await page.waitForTimeout(600);
+  md = page.locator('.modal-backdrop.open').last();
+  ok(await md.locator('[data-roll-len]').count() === 1 && (await md.textContent()).includes('Roll A · 31.5'), 'only the roll with fabric left is offered (Roll A · 31.5 m)');
+  ok(await md.locator('input[name=len]').inputValue() === '31.5' && (await md.textContent()).includes('25,200'), 'one roll is filled in: 31.5 m × 800 = 25,200');
+  await md.locator('input[name=len]').fill('47');
+  await md.locator('button[type=submit]').click(); await page.waitForTimeout(300);
+  ok((await md.textContent()).includes('Only 40'), 'a roll longer than the stock is refused');
+  await md.locator('input[name=len]').fill('36.75');
+  ok((await md.textContent()).includes('29,400'), 'typed length re-prices live (36.75 m = 29,400)');
+  await md.locator('button[type=submit]').click(); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => posCart.find(i => i.product_id === 1).qty) === 36.75 && (await page.textContent('[data-whole-roll="1"]')).includes('1 roll · 36.75'), 'sale holds 36.75 m, line says "1 roll · 36.75 m"');
+  ok((await total()).includes('30,050'), 'total 29,400 + glue 650 = 30,050');
+  await page.evaluate(() => setPosCartQty(1, 5));
+  ok((await page.textContent('[data-whole-roll="1"]')).trim() === 'Whole roll', 'changing the metres by hand drops the roll label');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close();
   return f;

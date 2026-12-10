@@ -55,6 +55,8 @@
       method: ['mpesa', 'bank'].includes(now) ? now : 'cash',
       onSaved: (r) => {
         resetTill();
+        // The set-aside goods left the stock: reload it so the next customer's search works.
+        api('/products', { noCache: true }).then(list => { allProducts = list; }).catch(() => {});
         showToast(`LB-${r.layaway_id} saved — goods set aside. See it under Lipa pole pole.`);
       },
     });
