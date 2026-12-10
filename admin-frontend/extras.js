@@ -299,7 +299,7 @@ async function drawBranchesCard() {
       <h3 style="font-size:16px;">Branches</h3>
       <button type="button" class="btn btn-ghost btn-sm" style="width:auto;" id="add-branch-btn">+ Add branch</button></div>
     ${branchList.map(b => `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px;">
-      <span><b>${escapeHtml(b.name)}</b>${b.is_main ? ' <span class="badge badge-success">Main</span>' : ''}${b.is_active === false ? ' <span class="badge badge-danger">Closed</span>' : ''}
+      <span style="flex:1; min-width:0; overflow-wrap:anywhere;"><b>${escapeHtml(b.name)}</b>${b.is_main ? ' <span class="badge badge-success">Main</span>' : ''}${b.is_active === false ? ' <span class="badge badge-danger">Closed</span>' : ''}
         <div style="font-size:12.5px; color:var(--muted);">${escapeHtml(b.address || '')}${b.phone ? ' · ' + escapeHtml(b.phone) : ''}</div></span>
       <button type="button" class="btn btn-ghost btn-sm" style="width:auto;" data-edit-branch="${Number(b.id)}">Edit</button></div>`).join('')}`;
   card.querySelector('#add-branch-btn').addEventListener('click', () => branchForm());

@@ -314,8 +314,8 @@ async function renderInstitutions() {
     <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
       <div><h3 style="font-size:16px;">${escapeHtml(c.name)}</h3><span style="font-size:13px; color:var(--muted);">${escapeHtml(c.phone || '')}</span></div>
       <div style="text-align:right;"><div style="font-size:12px; color:var(--muted);">Owes</div><b style="font-size:18px; color:${Number(c.balance) > 0 ? 'var(--danger)' : 'inherit'};">${kes(c.balance)}</b></div></div>
-    ${unpaid[i].length ? `<table style="width:100%; font-size:13px; border-collapse:collapse; margin-top:8px;"><tr style="color:var(--muted); font-size:12px; text-align:left;"><th>Invoice</th><th>LPO</th><th>Date</th><th>Balance</th></tr>
-      ${unpaid[i].map(o => `<tr style="border-top:1px solid var(--line);"><td>${escapeHtml(o.invoice_number || o.order_number)}</td><td>${escapeHtml(o.lpo_number || '—')}</td><td>${niceDate(o.created_at)}</td><td>${kes(Number(o.total_amount) - Number(o.amount_paid))}</td></tr>`).join('')}</table>` : '<p style="font-size:13px; color:var(--muted); margin-top:6px;">Nothing unpaid. ✓</p>'}
+    ${unpaid[i].length ? `<div style="overflow-x:auto;"><table style="width:100%; font-size:13px; border-collapse:collapse; margin-top:8px;"><tr style="color:var(--muted); font-size:12px; text-align:left;"><th>Invoice</th><th>LPO</th><th>Date</th><th>Balance</th></tr>
+      ${unpaid[i].map(o => `<tr style="border-top:1px solid var(--line);"><td>${escapeHtml(o.invoice_number || o.order_number)}</td><td>${escapeHtml(o.lpo_number || '—')}</td><td>${niceDate(o.created_at)}</td><td>${kes(Number(o.total_amount) - Number(o.amount_paid))}</td></tr>`).join('')}</table></div>` : '<p style="font-size:13px; color:var(--muted); margin-top:6px;">Nothing unpaid. ✓</p>'}
     ${Number(c.balance) > 0 && c.phone ? `<button type="button" class="btn btn-ghost btn-sm" style="width:auto; margin-top:10px;" data-inst-wa="${i}">Send statement on WhatsApp</button>` : ''}</div>`).join('');
   document.getElementById('inst-body').onclick = (e) => {
     const b = e.target.closest('[data-inst-wa]');
