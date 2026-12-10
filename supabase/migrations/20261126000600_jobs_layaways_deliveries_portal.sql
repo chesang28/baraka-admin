@@ -1,0 +1,6 @@
+-- Applied to the live database on 2026-11-26 as "jobs_layaways_deliveries_tables" and
+-- "jobs_layaways_portal_functions": jobs (+ job_payments, job_materials taken from branch stock),
+-- layaways (+ layaway_payments; stock held, completed into a sale, cancel with refund), deliveries,
+-- message_log, customers.portal_token, customer_portal(token) for the public balance page,
+-- price_history(product), and money_in now includes job and lay-by payments.
+-- Full SQL: Supabase → Database → Migrations.

@@ -1,0 +1,9 @@
+-- Applied to the live database on 2026-11-26 as two migrations:
+--   "branches_stock_per_branch" — branches, branch_stock (products.stock_quantity is kept as the
+--     total by a trigger and can only change through branch_stock), stock transfers, cancel_order
+--     with refunds, and every stock/money function taking a branch (default: the main branch).
+--   "branch_reports" — money_in, expected_cash, sales_summary, top_products, business_report,
+--     reorder_suggestions filtered by branch (null = all branches); website may read branches and
+--     quantities in hand.
+-- The full SQL is in Supabase → Database → Migrations. Export the current schema with
+--   supabase db dump --schema public

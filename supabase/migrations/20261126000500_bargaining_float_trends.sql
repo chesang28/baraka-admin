@@ -1,0 +1,5 @@
+-- Applied to the live database on 2026-11-26 as "bargaining_float_trends":
+--   order_items.list_price; create_order takes an agreed price per item (refused below the buying
+--   price unless p_allow_below_cost, which the API sets only for owner/manager) and returns the
+--   discount; cash_counts.opening_float; sales_trends(p_days, p_branch_id) for the Trends page.
+-- Full SQL: Supabase → Database → Migrations.

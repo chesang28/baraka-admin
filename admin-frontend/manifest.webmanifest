@@ -1,0 +1,78 @@
+{
+  "name": "Baraka West Mini Hardware — Admin",
+  "short_name": "Baraka",
+  "description": "Sell, track stock and see profit for Baraka West Mini Hardware.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#3B2A20",
+  "icons": [
+    {
+      "src": "/admin-frontend/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/admin-frontend/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/admin-frontend/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New sale",
+      "short_name": "Sale",
+      "url": "/?go=pos",
+      "icons": [
+        {
+          "src": "/admin-frontend/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New quotation",
+      "short_name": "Quote",
+      "url": "/?go=new-quote",
+      "icons": [
+        {
+          "src": "/admin-frontend/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Take a deposit",
+      "short_name": "Deposit",
+      "url": "/?go=deposit",
+      "icons": [
+        {
+          "src": "/admin-frontend/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "short_name": "Jobs",
+      "url": "/?go=jobs",
+      "icons": [
+        {
+          "src": "/admin-frontend/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

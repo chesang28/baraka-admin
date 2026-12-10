@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Baraka West Mini Hardware — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  try {
+    const a = JSON.parse(localStorage.getItem('baraka_appearance') || '{}');
+    if (a.theme === 'light' || a.theme === 'dark') document.documentElement.dataset.theme = a.theme;
+    if (a.accent && a.accent !== 'gold') document.documentElement.dataset.accent = a.accent;
+    if (a.text === 'large') document.documentElement.dataset.text = 'large';
+  } catch (_) {}
+</script>
+<link rel="manifest" href="/admin-frontend/manifest.webmanifest">
+<meta name="theme-color" content="#3B2A20">
+<link rel="apple-touch-icon" href="/admin-frontend/icon-192.png">
+<style>
+  :root{
+    --espresso:#3B2A20; --charcoal:#221D1A; --gold:#C9A15D; --gold-deep:#8C6A4E;
+    --alabaster:#F5F0E6; --paper:#FFFFFF; --cream:#FBF8F2; --line:#E7DFD1;
+    --muted:#8A7C6A; --danger:#B3453A; --danger-bg:#FBEAE8; --success:#2F6A4F; --success-bg:#EAF3EC;
+    --warn:#9C6B1F; --warn-bg:#FBF1DF;
+    --chrome-bg:var(--espresso); --chrome-fg:var(--alabaster); --primary-bg:var(--espresso); --primary-fg:var(--alabaster);
+    color-scheme:light;
+    --radius:12px; --shadow:0 1px 3px rgba(59,42,32,0.08), 0 1px 2px rgba(59,42,32,0.04);
+  }
+  :root[data-accent="forest"]{--gold:#4E9A6F; --gold-deep:#2F6A4F;}
+  :root[data-accent="ocean"]{--gold:#4C8DBF; --gold-deep:#2C5F8A;}
+  :root[data-accent="maroon"]{--gold:#C0605A; --gold-deep:#8E3B36;}
+  :root[data-theme="dark"]{
+    --espresso:#F1E7D6; --charcoal:#EDE6DA; --alabaster:#15110E; --paper:#211A15; --cream:#2A221C;
+    --line:#3A3029; --muted:#A99B88; --danger:#E0736A; --danger-bg:#3A201D; --success:#6CC197; --success-bg:#1B2E24;
+    --warn:#E2B162; --warn-bg:#362A17; --shadow:0 1px 3px rgba(0,0,0,.4);
+    --chrome-bg:#0E0A08; --chrome-fg:#F5F0E6; --primary-bg:var(--gold); --primary-fg:#16110D;
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]):not([data-theme="dark"]){
+      --espresso:#F1E7D6; --charcoal:#EDE6DA; --alabaster:#15110E; --paper:#211A15; --cream:#2A221C;
+      --line:#3A3029; --muted:#A99B88; --danger:#E0736A; --danger-bg:#3A201D; --success:#6CC197; --success-bg:#1B2E24;
+      --warn:#E2B162; --warn-bg:#362A17; --shadow:0 1px 3px rgba(0,0,0,.4);
+      --chrome-bg:#0E0A08; --chrome-fg:#F5F0E6; --primary-bg:var(--gold); --primary-fg:#16110D;
+      color-scheme:dark;
+    }
+  }
+  :root[data-text="large"]{font-size:112.5%;}
+  :root[data-text="large"] body{font-size:16.5px;}
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--alabaster); color:var(--charcoal); -webkit-tap-highlight-color:transparent;}
+  h1,h2,h3{font-family:'Fraunces',serif; margin:0; font-weight:600;}
+  button{font-family:inherit; cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important;}}
+
+  /* ── Login screen ─────────────────────────────────────── */
+  #login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;}
+  .login-card{background:var(--paper); border-radius:16px; box-shadow:var(--shadow); padding:40px 32px; width:100%; max-width:380px;}
+  .login-mark{display:flex; align-items:center; gap:9px; margin-bottom:28px;}
+  .login-mark .dot{width:10px; height:10px; border-radius:50%; background:var(--gold);}
+  .login-mark span{font-family:'Fraunces',serif; font-size:15px; letter-spacing:0.02em; color:var(--espresso);}
+  .login-card h1{font-size:26px; color:var(--espresso); margin-bottom:4px;}
+  .login-card .sub{color:var(--muted); font-size:13.5px; margin:0 0 26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--gold-deep); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;}
+  /* A tick box with its words beside it (not a field heading). */
+  .field label:has(> input[type=checkbox]), .field label:has(> input[type=radio]){display:flex; align-items:center; justify-content:flex-start; gap:10px; font-size:14px; font-weight:500; color:var(--charcoal); text-transform:none; letter-spacing:0; margin:0; padding:4px 0; cursor:pointer;}
+  .field label > input[type=checkbox], .field label > input[type=radio]{width:18px; height:18px; flex:0 0 auto; margin:0;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:8px; font-size:15px;
+    background:var(--cream); color:var(--charcoal); transition:border-color .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--gold);}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 18px; border-radius:8px; font-size:14.5px; font-weight:600; border:none;
+    transition:opacity .15s, background .15s;
+  }
+  .btn:active{opacity:0.8;}
+  .btn-primary{background:var(--primary-bg); color:var(--primary-fg); width:100%;}
+  .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--charcoal);}
+  .btn-sm{padding:8px 14px; font-size:13px;}
+  .btn-danger{background:var(--danger); color:#fff;}
+  .login-error{background:var(--danger-bg); color:var(--danger); padding:11px 13px; border-radius:8px; font-size:13.5px; margin-bottom:16px; display:none;}
+  .login-foot{text-align:center; margin-top:20px; font-size:12px; color:var(--muted);}
+
+  /* ── App shell ─────────────────────────────────────────── */
+  #app-screen{display:none; min-height:100vh;}
+  .mobile-topbar{
+    display:flex; align-items:center; justify-content:space-between; position:fixed; top:0; left:0; right:0;
+    height:56px; background:var(--chrome-bg); padding:0 8px 0 4px; z-index:900;
+  }
+  .mobile-topbar .hamburger{background:none; border:none; color:var(--chrome-fg); font-size:24px; padding:10px 12px;}
+  .mobile-topbar .brand-mini{display:flex; align-items:center; gap:8px; color:var(--chrome-fg); font-family:'Fraunces',serif; font-size:14px;}
+  .mobile-topbar .brand-mini .dot{width:7px; height:7px; border-radius:50%; background:var(--gold);}
+  .mobile-topbar .spacer{width:44px;}
+
+  .sidebar-backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:850;}
+  .sidebar-backdrop.open{display:block;}
+
+  .sidebar{
+    width:230px; background:var(--chrome-bg); color:var(--chrome-fg); padding:24px 16px;
+    position:fixed; top:0; bottom:0; left:0; display:flex; flex-direction:column; z-index:900;
+    transform:translateX(0); transition:transform .25s ease;
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(245,240,230,.25) transparent;
+  }
+  .sidebar > *{flex-shrink:0;}
+  /* Shorter screens (most laptops): tighter menu so everything fits */
+  @media (max-height: 900px){
+    .sidebar{padding-top:16px; padding-bottom:16px;}
+    .sidebar .brand{padding-bottom:14px; margin-bottom:12px;}
+    .sidebar .nav-item{padding-top:7px; padding-bottom:7px;}
+    .sidebar .nav-section{margin-top:10px;}
+    .sidebar-footer .btn{padding-top:6px; padding-bottom:6px;}
+  }
+  .sidebar .brand{display:flex; align-items:center; gap:9px; padding:0 8px 24px; border-bottom:1px solid rgba(245,240,230,.12); margin-bottom:18px;}
+  .sidebar .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--gold);}
+  .sidebar .brand span{font-family:'Fraunces',serif; font-size:14.5px;}
+  .nav-item{
+    display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:8px;
+    color:rgba(245,240,230,.75); font-size:14px; font-weight:500; cursor:pointer; margin-bottom:2px;
+    transition:background .12s, color .12s; -webkit-tap-highlight-color:transparent;
+  }
+  .nav-item:hover{background:rgba(245,240,230,.06); color:var(--chrome-fg);}
+  .nav-item.active{background:rgba(201,161,93,.16); color:var(--gold);}
+  .nav-item svg{width:17px; height:17px; flex-shrink:0;}
+  .sidebar-footer{margin-top:auto; padding-top:14px; border-top:1px solid rgba(245,240,230,.12);}
+  .sidebar-footer .who{font-size:12.5px; color:rgba(245,240,230,.55); margin-bottom:10px; padding:0 8px;}
+  .sidebar-footer .who strong{color:var(--chrome-fg); display:block; font-size:13.5px;}
+
+  .main{margin-left:230px; padding:32px 40px; max-width:1240px;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .page-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px; flex-wrap:wrap; gap:12px;}
+  .page-head h2{font-size:26px; color:var(--espresso);}
+  .page-head p{color:var(--muted); font-size:14px; margin:4px 0 0;}
+
+  .card{background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px;}
+  .grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .stat-card{background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px;}
+  .stat-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; margin-bottom:8px;}
+  .stat-card .value{font-family:'Fraunces',serif; font-size:26px; color:var(--espresso);}
+  .stat-card .sub{font-size:12.5px; color:var(--muted); margin-top:4px;}
+
+  /* ── Toolbar / search / pills ──────────────────────────── */
+  .toolbar{display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; align-items:center;}
+  .search-input{flex:1; min-width:180px; padding:10px 14px; border:1px solid var(--line); border-radius:999px; font-size:14px; background:var(--paper);}
+  .search-input:focus{outline:none; border-color:var(--gold);}
+  .filter-pills{display:flex; gap:8px; flex-wrap:wrap;}
+  .pill{padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--paper); font-size:12.5px; font-weight:600; color:var(--charcoal); white-space:nowrap;}
+  .pill.active{background:var(--primary-bg); color:var(--primary-fg); border-color:var(--primary-bg);}
+
+  /* ── Table ─────────────────────────────────────────────── */
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table{width:100%; border-collapse:collapse; min-width:600px;}
+  thead th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:10px 12px; border-bottom:1px solid var(--line);}
+  tbody td{padding:13px 12px; font-size:14px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  .prod-thumb{width:38px; height:38px; border-radius:8px; background-size:cover; background-position:center; flex-shrink:0; background-color:var(--cream);}
+  .prod-name-cell{display:flex; align-items:center; gap:10px;}
+  .prod-name-cell .meta{font-size:12px; color:var(--muted);}
+  .badge{display:inline-flex; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600;}
+  .badge-success{background:var(--success-bg); color:var(--success);}
+  .badge-danger{background:var(--danger-bg); color:var(--danger);}
+  .badge-warn{background:var(--warn-bg); color:var(--warn);}
+  .row-actions{display:flex; gap:6px; justify-content:flex-end;}
+  .icon-btn{background:none; border:1px solid var(--line); border-radius:7px; padding:6px 9px; color:var(--charcoal);}
+  .icon-btn.danger{color:var(--danger); border-color:rgba(179,69,58,.25);}
+
+  /* ── Modal ─────────────────────────────────────────────── */
+  .modal-backdrop{display:none; position:fixed; inset:0; background:rgba(34,29,26,.55); z-index:1000; align-items:flex-start; justify-content:center; padding:20px; overflow-y:auto;}
+  .modal-backdrop.open{display:flex;}
+  .modal{background:var(--paper); border-radius:16px; width:100%; max-width:480px; padding:26px; margin:20px 0;}
+  .modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .modal-head h3{font-size:19px; color:var(--espresso);}
+  .modal-close{background:none; border:none; font-size:22px; color:var(--muted); line-height:1;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .form-error{background:var(--danger-bg); color:var(--danger); padding:10px 13px; border-radius:8px; font-size:13.5px; margin-bottom:14px; display:none;}
+  .modal-actions{display:flex; gap:10px; margin-top:20px;}
+  .modal-actions .btn{flex:1;}
+
+  /* ── Toast ─────────────────────────────────────────────── */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--primary-bg); color:var(--primary-fg); padding:13px 22px; border-radius:10px; font-size:14px;
+    z-index:1200; transition:opacity .2s, transform .2s; pointer-events:none; box-shadow:var(--shadow); max-width:90vw; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #toast.error{background:var(--danger);}
+
+  /* ── Receipt modal ─────────────────────────────────────── */
+  #receipt-backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1300; align-items:center; justify-content:center; padding:20px;}
+  #receipt-backdrop.open{display:flex;}
+  #receipt-card{background:var(--cream); max-width:360px; width:100%; padding:26px; border-radius:12px; font-family:'Fraunces',serif;}
+  #receipt-card .r-head{text-align:center; margin-bottom:14px;}
+  #receipt-card .r-head .name{font-weight:700; font-size:17px; color:var(--espresso);}
+  #receipt-card .r-head .sub{font-size:11.5px; color:var(--gold-deep); font-family:'Inter',sans-serif;}
+  #receipt-card hr{border:none; border-top:1px dashed var(--line); margin:12px 0;}
+  #receipt-card table{width:100%; font-size:14px; font-family:'Inter',sans-serif;}
+  #receipt-card table td{padding:4px 0; border:none;}
+  .r-total{display:flex; justify-content:space-between; font-size:17px; font-weight:700; color:var(--espresso);}
+  .r-id{font-size:10.5px; color:var(--muted); text-align:center; margin-top:10px; font-family:'Inter',sans-serif;}
+
+  /* ── Empty state ───────────────────────────────────────── */
+  .empty-state{text-align:center; padding:40px 20px; color:var(--muted);}
+
+  /* ── Mobile hero card (Home page, phone only) ─────────────── */
+  .mobile-hero{
+    display:none; background:linear-gradient(135deg, var(--espresso) 0%, #4a3527 55%, var(--gold-deep) 130%);
+    color:var(--chrome-fg); border-radius:0 0 28px 28px; padding:20px 20px 30px; margin:-16px -16px 20px;
+    position:relative; overflow:hidden;
+  }
+  .mobile-hero::before{
+    content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%;
+    background:rgba(201,161,93,0.18);
+  }
+  .mobile-hero::after{
+    content:''; position:absolute; bottom:-60px; left:-30px; width:140px; height:140px; border-radius:50%;
+    background:rgba(245,240,230,0.06);
+  }
+  .mobile-hero .greet{font-size:13px; color:rgba(245,240,230,.7); position:relative;}
+  .mobile-hero .shop-name{font-family:'Fraunces',serif; font-size:22px; margin:2px 0 4px; position:relative;}
+  .mobile-hero .loc{font-size:12px; color:rgba(245,240,230,.65); display:flex; align-items:center; gap:5px; position:relative;}
+  .mobile-hero .rev-label{text-align:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:rgba(245,240,230,.6); margin-top:22px; position:relative;}
+  .mobile-hero .rev-value{text-align:center; font-family:'Fraunces',serif; font-size:38px; margin:6px 0 4px; position:relative;}
+  .mobile-hero .rev-sub{text-align:center; font-size:12.5px; color:rgba(245,240,230,.7); position:relative;}
+  .mobile-hero .hero-avatar{
+    position:absolute; top:20px; right:20px; width:38px; height:38px; border-radius:50%;
+    background:rgba(245,240,230,0.15); display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ── Mobile card-list (alternative to dense tables) ────────── */
+  .mobile-card-list{display:none;}
+  .mobile-card-list .m-card{
+    background:var(--paper); border-radius:14px; box-shadow:var(--shadow); padding:14px 16px;
+    display:flex; align-items:center; gap:12px; margin-bottom:10px;
+  }
+  .mobile-card-list .m-thumb{
+    width:44px; height:44px; border-radius:10px; background-size:cover; background-position:center;
+    background-color:var(--cream); flex-shrink:0;
+  }
+  .mobile-card-list .m-info{flex:1; min-width:0;}
+  .mobile-card-list .m-title{font-size:14.5px; font-weight:600; color:var(--charcoal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mobile-card-list .m-sub{font-size:12px; color:var(--muted); margin-top:2px;}
+  .mobile-card-list .m-right{text-align:right; flex-shrink:0;}
+  .mobile-card-list .m-price{font-size:14px; font-weight:600; color:var(--espresso);}
+
+  /* ── Bottom tab bar (phone only) ───────────────────────────── */
+  .bottom-tabs{
+    display:none; position:fixed; bottom:0; left:0; right:0; background:var(--paper);
+    border-top:1px solid var(--line); z-index:900; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    justify-content:space-around; align-items:center;
+  }
+  .bottom-tabs .tab-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--muted);
+    font-size:10.5px; font-weight:600; padding:4px 6px; flex:1; background:none; border:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .bottom-tabs .tab-item svg{width:20px; height:20px;}
+  .bottom-tabs .tab-item.active{color:var(--gold-deep);}
+  .bottom-tabs .tab-fab{
+    width:52px; height:52px; border-radius:50%; background:var(--primary-bg); color:var(--primary-fg);
+    display:flex; align-items:center; justify-content:center; font-size:26px; margin-top:-26px;
+    box-shadow:0 4px 10px rgba(59,42,32,0.35); flex:0 0 auto;
+  }
+
+  /* ── Mobile ────────────────────────────────────────────── */
+  @media (max-width: 900px){
+    .grid-4{grid-template-columns:1fr 1fr;}
+    .grid-2{grid-template-columns:1fr;}
+    .field-row{grid-template-columns:1fr;}
+    .sidebar{transform:translateX(-100%); width:250px;}
+    .sidebar.open{transform:translateX(0);}
+    .main{margin-left:0; padding:16px; padding-top:16px; padding-bottom:88px;}
+    .mobile-topbar{display:none !important;}
+    .mobile-hero{display:block;}
+    #page-dashboard .grid-4:not(#dash-quick-actions){display:none;}
+    .bottom-tabs{display:flex;}
+    .mobile-card-list{display:block;}
+    #page-products .table-wrap{display:none;}
+  }
+  @media (min-width: 901px){
+    .mobile-topbar{display:none;}
+    .bottom-tabs{display:none;}
+    .mobile-hero{display:none;}
+    .mobile-card-list{display:none;}
+  }
+
+  @media print{
+    body *{visibility:hidden;}
+    #receipt-card, #receipt-card *{visibility:visible;}
+    #receipt-card{position:absolute; top:0; left:0; width:100%;}
+    #receipt-backdrop{position:absolute; background:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN SCREEN ═══════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-mark"><div class="dot"></div><span>BARAKA WEST MINI HARDWARE</span></div>
+    <h1>Admin sign in</h1>
+    <p class="sub">Kabarnet branches — staff access only</p>
+    <div class="login-error" id="login-error"></div>
+    <form id="login-form">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+    <p class="login-foot">Authorized staff only. Login attempts are logged.</p>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div id="app-screen">
+  <div class="mobile-topbar">
+    <button class="hamburger" id="mobile-menu-btn" aria-label="Open menu">&#9776;</button>
+    <div class="brand-mini"><div class="dot"></div><span>BARAKA ADMIN</span><span id="branch-chip" style="font-family:'Inter',sans-serif; font-size:11px; opacity:.75;"></span></div>
+    <div class="spacer"></div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="bottom-tabs" id="bottom-tabs">
+    <button class="tab-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Home
+    </button>
+    <button class="tab-item" data-page="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7 12 3 4 7v10l8 4 8-4V7Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+      Stock
+    </button>
+    <button class="tab-fab" id="fab-new-sale" aria-label="Log a sale">+</button>
+    <button class="tab-item" data-page="analytics" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 5-8"/></svg>
+      Trends
+    </button>
+    <button class="tab-item" data-page="credit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a4 4 0 0 0-8 0v2M5 9h14l-1 12H6L5 9Z"/></svg>
+      Credit
+    </button>
+  </div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="brand"><div class="dot"></div><span>BARAKA ADMIN</span></div>
+    <div id="branch-picker-wrap"></div>
+
+    <div class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-page="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7 12 3 4 7v10l8 4 8-4V7Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+      Products
+    </div>
+    <div class="nav-item" data-page="pos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg>
+      Log a Sale
+    </div>
+    <div class="nav-item" data-page="analytics" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 5-8"/></svg>
+      Trends
+    </div>
+    <div class="nav-item" data-page="credit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a4 4 0 0 0-8 0v2M5 9h14l-1 12H6L5 9Z"/></svg>
+      Credit Ledger
+    </div>
+    <div class="nav-item" data-page="weborders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      Website orders <span id="weborders-count" class="badge badge-danger" style="margin-left:auto; display:none;"></span>
+    </div>
+    <div class="nav-item" data-page="website" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+      Website
+    </div>
+    <div class="nav-item" data-page="quotations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+      Quotations
+    </div>
+
+    <div class="nav-section">Workshop &amp; customers</div>
+    <div class="nav-item" data-page="jobs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+      Jobs <span id="jobs-count" class="badge badge-warn" style="margin-left:auto; display:none;"></span>
+    </div>
+    <div class="nav-item" data-page="layaways">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2M3 12h18"/></svg>
+      Lipa pole pole
+    </div>
+    <div class="nav-item" data-page="deliveries">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      Deliveries
+    </div>
+    <div class="nav-section">Control</div>
+    <div class="nav-item" data-page="deposits">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 6V4h12v2"/></svg>
+      Deposits
+    </div>
+    <div class="nav-item" data-page="stocktake">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+      Stock take
+    </div>
+    <div class="nav-item" data-page="offcuts" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>
+      Offcuts &amp; rolls
+    </div>
+    <div class="nav-item" data-page="supplierorders" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      Supplier orders
+    </div>
+    <div class="nav-item" data-page="mpesa" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4M9 8l2 2 4-4"/></svg>
+      M-Pesa check
+    </div>
+    <div class="nav-item" data-page="workers" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+      Workers
+    </div>
+    <div class="nav-item" data-page="slowstock" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l2 2"/><circle cx="12" cy="12" r="9"/><path d="M4 4l3 3"/></svg>
+      Slow stock
+    </div>
+    <div class="nav-item" data-page="campaign" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+      Customer offers
+    </div>
+    <div class="nav-item" data-page="forecast" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      Bills &amp; money ahead
+    </div>
+    <div class="nav-item" data-page="activity" data-roles="owner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Activity log
+    </div>
+    <div class="nav-section">Back office</div>
+    <div class="nav-item" data-page="expenses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Expenses
+    </div>
+    <div class="nav-item" data-page="cashup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+      Cash-up
+    </div>
+    <div class="nav-item" data-page="suppliers" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Suppliers &amp; Deliveries
+    </div>
+    <div class="nav-item" data-page="reports" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>
+      Profit &amp; Reports
+    </div>
+    <div class="nav-item" data-page="data" data-roles="owner,manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Import &amp; Export
+    </div>
+    <div class="nav-item" data-page="staff" data-roles="owner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M23 21v-2a4 4 0 0 0-3-3.9"/></svg>
+      Staff
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="who"><strong id="who-username">—</strong><span id="who-role"></span></div>
+      <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:8px; color:var(--chrome-fg); border-color:rgba(245,240,230,.25);" id="appearance-btn">Appearance</button>
+      <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:8px; color:var(--chrome-fg); border-color:rgba(245,240,230,.25);" id="change-password-btn">Change password</button>
+      <button class="btn btn-ghost btn-sm" style="width:100%; color:var(--chrome-fg); border-color:rgba(245,240,230,.25);" id="logout-btn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="mobile-hero">
+        <div class="hero-avatar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+        </div>
+        <div class="greet">Good day</div>
+        <div class="shop-name" id="hero-username">Baraka Admin</div>
+        <div class="loc">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Kabarnet Branches, Baringo County
+        </div>
+        <div class="rev-label">Today's Revenue</div>
+        <div class="rev-value" id="hero-revenue">KSh 0</div>
+        <div class="rev-sub" id="hero-revenue-sub">No sales yet today</div>
+      </div>
+      <div class="page-head"><div><h2>Dashboard</h2><p id="dash-subtitle">Today's snapshot across both branches</p></div></div>
+      <!-- Each dashboard card has its own place, so cards that load at different speeds never wipe or repeat each other. -->
+      <div id="dash-todo"></div>
+      <div id="dash-target"></div>
+
+      <div class="card" id="getting-started-card" style="margin-bottom:24px; border-top:3px solid var(--gold); display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+          <div>
+            <span style="background:rgba(201,161,93,0.16); color:var(--gold-deep); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:4px 10px; border-radius:999px;">Getting Started</span>
+            <h3 style="font-size:19px; margin-top:10px;">Let's get you set up</h3>
+            <p style="color:var(--muted); font-size:13.5px; margin-top:2px;">A few quick steps and your store will be live.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="getting-started-progress" style="font-size:13px; color:var(--muted); font-weight:600;">0/4</span>
+            <button onclick="document.getElementById('getting-started-card').style.display='none'; localStorage.setItem('baraka_hide_onboarding','1');" style="background:none; border:none; font-size:18px; color:var(--muted); cursor:pointer;">&times;</button>
+          </div>
+        </div>
+        <div id="getting-started-steps"></div>
+      </div>
+
+      <div class="grid-4" id="dash-quick-actions" style="margin-bottom:24px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="card" style="cursor:pointer;" onclick="goToPage('pos')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,161,93,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold-deep)" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:14px;">Record a sale</div>
+              <div style="font-size:12px; color:var(--muted);">Cash, M-Pesa, or credit</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="goToPage('products')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,161,93,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold-deep)" stroke-width="2"><path d="M20 7 12 3 4 7v10l8 4 8-4V7Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:14px;">Add products</div>
+              <div style="font-size:12px; color:var(--muted);">Grow your catalogue</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="goToPage('pos')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,161,93,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold-deep)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:14px;">Record &amp; Invoice</div>
+              <div style="font-size:12px; color:var(--muted);">Send a price to a buyer</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="goToPage('products')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,161,93,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold-deep)" stroke-width="2"><path d="M21 15V6M18.5 18a2.5 2.5 0 1 0 0-5H12"/><path d="M8 9l3-3 3 3M11 6v12"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:14px;">Receive stock</div>
+              <div style="font-size:12px; color:var(--muted);">Restock existing products</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="goToPage('quotations')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,161,93,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold-deep)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:14px;">Quotations</div>
+              <div style="font-size:12px; color:var(--muted);">Share a price with a buyer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="dash-stats">
+        <div class="stat-card"><div class="label">Today's Revenue</div><div class="value">—</div></div>
+        <div class="stat-card" data-roles="owner,manager"><div class="label">Today's Profit</div><div class="value">—</div></div>
+        <div class="stat-card"><div class="label">Last 7 Days</div><div class="value">—</div></div>
+        <div class="stat-card"><div class="label">Low Stock Items</div><div class="value">—</div></div>
+      </div>
+      <div id="dash-margin"></div>
+      <div id="dash-chart-slot"></div>
+      <div id="dash-extra"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:14px;">Low stock alerts</h3>
+          <div id="dash-low-stock"><p style="color:var(--muted); font-size:14px;">Loading...</p></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:14px;">Top sellers (30 days)</h3>
+          <div id="dash-top-products"><p style="color:var(--muted); font-size:14px;">Loading...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PRODUCTS / STOCK ─── -->
+    <div class="page" id="page-products">
+      <div class="page-head">
+        <div><h2>Stock</h2><p>Manage inventory and track stock levels</p></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="price-list-btn" style="width:auto;">Price list &amp; labels</button>
+          <button class="btn btn-ghost" id="move-stock-btn" data-roles="owner,manager" style="width:auto;">Move stock</button>
+          <button class="btn btn-primary" id="add-product-btn" data-roles="owner,manager" style="background:var(--gold-deep); width:auto;">+ Add product</button>
+        </div>
+      </div>
+
+      <div class="filter-pills" style="margin-bottom:20px;">
+        <button class="pill active" id="stock-tab-mystock" onclick="switchStockTab('mystock')">My Stock</button>
+        <button class="pill" id="stock-tab-catalog" onclick="switchStockTab('catalog')">Product Catalog</button>
+      </div>
+
+      <div id="stock-view-mystock">
+        <div class="toolbar">
+          <input type="text" class="search-input" id="product-search" placeholder="Search products...">
+        </div>
+        <div class="filter-pills" id="category-pills" style="margin-bottom:16px;">
+          <button class="pill active" data-cat="all">All</button>
+          <button class="pill" data-cat="Mattresses &amp; Cushions">Mattresses &amp; Cushions</button>
+          <button class="pill" data-cat="Premium Fabrics">Premium Fabrics</button>
+          <button class="pill" data-cat="Elite Furniture Leather">Elite Furniture Leather</button>
+          <button class="pill" data-cat="Cabinetry &amp; Joinery Hardware">Cabinetry &amp; Joinery Hardware</button>
+          <button class="pill" data-cat="Other">Other</button>
+        </div>
+        <div class="card" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+              <tbody id="products-tbody"><tr><td colspan="6" class="empty-state">Loading products...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-card-list" id="products-mobile-list"></div>
+      </div>
+
+      <div id="stock-view-catalog" style="display:none;">
+        <p style="color:var(--muted); font-size:13.5px; margin-bottom:16px;">Common items for a mattress, fabric, leather and hardware shop — tap one to quick-start adding it to your stock.</p>
+        <div class="grid-2" id="catalog-list"></div>
+      </div>
+    </div>
+
+    <!-- ─── LOG A SALE (POS) ─── -->
+    <div class="page" id="page-pos">
+      <div class="page-head"><div><h2>Log a Sale</h2><p>Search products, add to cart, and confirm</p></div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="form-error" id="pos-error"></div>
+          <div class="field">
+            <label>Search products</label>
+            <input type="text" id="pos-search" placeholder="Search products by name...">
+          </div>
+          <div id="pos-search-results" style="display:none; max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; margin-bottom:16px;"></div>
+
+          <div id="pos-cart-list" style="margin-bottom:16px;">
+            <p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0;">Your sale is empty. Search above to add a product.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:14px; margin-bottom:10px;">Customer details <span style="color:var(--muted); font-weight:400; font-size:12px;">(optional)</span></h3>
+            <div id="pos-customer-summary" style="display:flex; align-items:center; justify-content:space-between; background:var(--cream); border:1px dashed var(--line); border-radius:8px; padding:12px 14px; cursor:pointer;" onclick="openAddCustomer(true)">
+              <span id="pos-customer-summary-text" style="font-size:13.5px; color:var(--muted);">No customer selected</span>
+              <span style="font-size:18px; color:var(--gold-deep);">+</span>
+            </div>
+            <input type="hidden" id="pos-selected-customer-id">
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px;">
+              <span style="font-size:13px; color:var(--muted);" id="pos-cart-count">0 items</span>
+              <span style="font-family:'Fraunces',serif; font-size:22px; color:var(--espresso);" id="pos-cart-total">KSh 0</span>
+            </div>
+
+            <div class="field"><label>Payment method</label>
+              <select id="pos-payment">
+                <option value="cash">Cash</option>
+                <option value="mpesa">M-Pesa</option>
+                <option value="bank">Bank</option>
+                <option value="credit">Credit</option>
+              </select>
+            </div>
+            <div class="field" id="pos-mpesa-field" style="display:none;">
+              <label>M-Pesa reference (optional)</label>
+              <input type="text" id="pos-mpesa-ref" placeholder="e.g. QGH7X2K9L1">
+            </div>
+            <div class="field" id="pos-customer-field" style="display:none;">
+              <label>Credit customer</label>
+              <select id="pos-customer"><option value="">Select customer...</option></select>
+            </div>
+            <button class="btn btn-primary" id="pos-confirm-btn">Confirm sale</button>
+
+            <div style="display:flex; align-items:center; gap:10px; margin:16px 0;">
+              <div style="flex:1; height:1px; background:var(--line);"></div>
+              <span style="font-size:11px; color:var(--muted); text-transform:uppercase;">or</span>
+              <div style="flex:1; height:1px; background:var(--line);"></div>
+            </div>
+
+            <div id="pos-invoice-btn" style="border:1px dashed var(--gold); border-radius:10px; padding:14px 16px; cursor:pointer;">
+              <div style="font-weight:600; color:var(--gold-deep); font-size:14px; display:flex; align-items:center; justify-content:space-between;">
+                Record &amp; Invoice <span>&rarr;</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Record the sale — your buyer pays via invoice, no payment now.</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <h3 style="font-size:16px; margin-bottom:14px;">Recent sales</h3>
+            <div id="pos-recent"><p style="color:var(--muted); font-size:14px;">Loading...</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ANALYTICS ─── -->
+    <div class="page" id="page-analytics">
+      <div class="page-head"><div><h2>Analytics</h2><p>Revenue, profit and top performers</p></div></div>
+      <div class="grid-4" id="analytics-stats">
+        <div class="stat-card"><div class="label">Today</div><div class="value">—</div></div>
+        <div class="stat-card"><div class="label">Last 7 Days</div><div class="value">—</div></div>
+        <div class="stat-card"><div class="label">This Month</div><div class="value">—</div></div>
+        <div class="stat-card"><div class="label">Transactions (Month)</div><div class="value">—</div></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px; margin-bottom:14px;">Top products (30 days)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead>
+            <tbody id="analytics-top-tbody"><tr><td colspan="3" class="empty-state">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CREDIT LEDGER ─── -->
+    <div class="page" id="page-credit">
+      <div class="page-head">
+        <div><h2>Credit Ledger</h2><p>Customers buying on credit and their balances</p></div>
+        <button class="btn btn-primary" id="add-customer-btn" style="background:var(--gold-deep); width:auto;">+ Add customer</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Credit limit</th><th>Balance</th><th>Overdue</th><th></th></tr></thead>
+            <tbody id="credit-tbody"><tr><td colspan="6" class="empty-state">Loading customers...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── QUOTATIONS (LIST) ─── -->
+    <div class="page" id="page-quotations">
+      <div class="page-head">
+        <div><h2>Quotations</h2><p>Share a price with a buyer, no sale recorded yet</p></div>
+        <button class="btn btn-primary" id="new-quote-btn" style="background:var(--gold-deep); width:auto;">+ New quote</button>
+      </div>
+      <div class="grid-4" id="quote-stats">
+        <div class="stat-card"><div class="label">Revenue (Accepted)</div><div class="value">KSh 0</div></div>
+        <div class="stat-card"><div class="label">Pending</div><div class="value">0</div></div>
+        <div class="stat-card"><div class="label">Accepted</div><div class="value">0</div></div>
+        <div class="stat-card"><div class="label">Draft</div><div class="value">0</div></div>
+      </div>
+      <div class="card" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Quote</th><th>Customer</th><th>Amount</th><th>Status</th><th>Created</th><th></th></tr></thead>
+            <tbody id="quotes-tbody"><tr><td colspan="6" class="empty-state">Loading quotations...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-expenses"></div>
+    <div class="page" id="page-cashup"></div>
+    <div class="page" id="page-suppliers"></div>
+    <div class="page" id="page-reports"></div>
+    <div class="page" id="page-staff"></div>
+    <div class="page" id="page-data"></div>
+    <div class="page" id="page-weborders"></div>
+    <div class="page" id="page-website"></div>
+    <div class="page" id="page-deposits"></div>
+    <div class="page" id="page-stocktake"></div>
+    <div class="page" id="page-offcuts"></div>
+    <div class="page" id="page-supplierorders"></div>
+    <div class="page" id="page-mpesa"></div>
+    <div class="page" id="page-workers"></div>
+    <div class="page" id="page-activity"></div>
+    <div class="page" id="page-slowstock"></div>
+    <div class="page" id="page-campaign"></div>
+    <div class="page" id="page-forecast"></div>
+    <div class="page" id="page-jobs"></div>
+    <div class="page" id="page-layaways"></div>
+    <div class="page" id="page-deliveries"></div>
+
+    <!-- ─── NEW QUOTE (CREATE) ─── -->
+    <div class="page" id="page-new-quote">
+      <div class="page-head"><div><h2>Share a new quote</h2><p>Search products, add to cart, and share</p></div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="form-error" id="quote-error"></div>
+          <div class="field">
+            <label>Search products</label>
+            <input type="text" id="quote-search" placeholder="Search products by name...">
+          </div>
+          <div id="quote-search-results" style="display:none; max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; margin-bottom:16px;"></div>
+          <div id="quote-cart-list" style="margin-bottom:16px;">
+            <p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0;">Your quote is empty. Search above to add a product.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:14px; margin-bottom:10px;">Customer details</h3>
+            <div id="quote-customer-summary" style="display:flex; align-items:center; justify-content:space-between; background:var(--cream); border:1px dashed var(--line); border-radius:8px; padding:12px 14px; cursor:pointer;" onclick="openAddCustomer(false, true)">
+              <span id="quote-customer-summary-text" style="font-size:13.5px; color:var(--muted);">No customer selected</span>
+              <span style="font-size:18px; color:var(--gold-deep);">+</span>
+            </div>
+            <input type="hidden" id="quote-selected-customer-id">
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px;">
+              <span style="font-size:13px; color:var(--muted);" id="quote-cart-count">0 items</span>
+              <span style="font-family:'Fraunces',serif; font-size:22px; color:var(--espresso);" id="quote-cart-total">KSh 0</span>
+            </div>
+            <button class="btn btn-ghost" style="width:100%; margin-bottom:10px;" id="quote-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" id="quote-share-btn">Share Quote</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ PRODUCT MODAL ═══════════ -->
+<div class="modal-backdrop" id="product-modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><h3 id="product-modal-title">Add product</h3><button class="modal-close" id="product-modal-close">&times;</button></div>
+    <div class="form-error" id="product-form-error"></div>
+    <div class="field"><label>Product name</label><input type="text" id="product-name" placeholder="e.g. Orthopedic Support King"></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label>
+        <select id="product-category">
+          <option>Mattresses &amp; Cushions</option>
+          <option>Premium Fabrics</option>
+          <option>Elite Furniture Leather</option>
+          <option>Cabinetry &amp; Joinery Hardware</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Sold per</label>
+        <select id="product-unit">
+          <option value="piece">Piece</option><option value="metre">Metre</option><option value="roll">Roll</option>
+          <option value="kg">Kg</option><option value="bag">Bag</option><option value="sheet">Sheet</option>
+          <option value="length">Length</option><option value="litre">Litre</option><option value="pair">Pair</option>
+          <option value="box">Box</option><option value="set">Set</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Price (KSh)</label><input type="number" id="product-price" min="0" step="0.01"></div>
+      <div class="field"><label>Trade price (KSh) — carpenters/tailors, optional</label><input type="number" id="product-trade-price" min="0" step="0.01"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Stock quantity</label><input type="number" id="product-stock" min="0" step="0.01"></div>
+      <div class="field"><label>Low stock alert at</label><input type="number" id="product-low-stock" min="0" step="0.01" value="5"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Size / measurement (optional)</label><input type="text" id="product-size" placeholder="e.g. 4x6 ft, 3 metres, 2 inch - Medium"></div>
+      <div class="field"><label>Barcode (optional)</label><div style="display:flex; gap:6px;"><input type="text" id="product-barcode" maxlength="40" placeholder="Scan or type"><button type="button" class="btn btn-ghost btn-sm" id="product-barcode-scan" style="width:auto;">Scan</button></div></div>
+    </div>
+    <div class="field"><label>Cost price (KSh) — for profit margin, optional</label><input type="number" id="product-cost" min="0" step="0.01"></div>
+    <div class="field">
+      <label>Product photo (optional)</label>
+      <input type="file" id="product-image-file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <div id="product-image-preview" style="margin-top:10px; display:none;">
+        <img id="product-image-preview-img" style="width:80px; height:80px; border-radius:8px; object-fit:cover; border:1px solid var(--line);">
+      </div>
+      <input type="hidden" id="product-image-url">
+    </div>
+    <div class="field"><label>Description</label><textarea id="product-description" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="product-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="product-save-btn">Save product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CUSTOMER MODAL ═══════════ -->
+<div class="modal-backdrop" id="customer-modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><h3>Add credit customer</h3><button class="modal-close" id="customer-modal-close">&times;</button></div>
+    <div class="form-error" id="customer-form-error"></div>
+    <div class="field"><label>Customer name</label><input type="text" id="customer-name"></div>
+    <div class="field"><label>Phone</label><input type="text" id="customer-phone" placeholder="07xxxxxxxx"></div>
+    <div class="field-row">
+      <div class="field"><label>Credit limit (KSh, 0 = no limit)</label><input type="number" id="customer-limit" min="0" step="1"></div>
+      <div class="field"><label>Pays within (days)</label><input type="number" id="customer-terms" min="0" max="365" step="1" value="30"></div>
+    </div>
+    <div class="field"><label>Customer type</label>
+      <select id="customer-type"><option value="retail">Retail (normal prices)</option><option value="trade">Trade — carpenter / tailor (trade prices)</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="customer-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="customer-save-btn">Save customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PAYMENT MODAL ═══════════ -->
+<div class="modal-backdrop" id="payment-modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><h3>Record payment</h3><button class="modal-close" id="payment-modal-close">&times;</button></div>
+    <div class="form-error" id="payment-form-error"></div>
+    <p style="font-size:14px; color:var(--muted); margin:-6px 0 16px;" id="payment-customer-label"></p>
+    <div class="field-row">
+      <div class="field"><label>Amount paid (KSh)</label><input type="number" id="payment-amount" min="0" step="0.01"></div>
+      <div class="field"><label>Paid by</label><select id="payment-method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank</option></select></div>
+    </div>
+    <div class="field"><label>Note (optional)</label><input type="text" id="payment-note"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="payment-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="payment-save-btn">Record payment</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="password-modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><h3>Change password</h3><button class="modal-close" id="password-modal-close">&times;</button></div>
+    <div class="form-error" id="password-form-error"></div>
+    <form id="password-form">
+      <div class="field"><label for="pw-current">Current password</label><input type="password" id="pw-current" autocomplete="current-password" required></div>
+      <div class="field"><label for="pw-new">New password (at least 10 characters)</label><input type="password" id="pw-new" autocomplete="new-password" minlength="10" required></div>
+      <div class="field"><label for="pw-confirm">Type the new password again</label><input type="password" id="pw-confirm" autocomplete="new-password" minlength="10" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="password-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="password-save-btn">Save new password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════ RECEIPT ═══════════ -->
+<div id="receipt-backdrop">
+  <div id="receipt-card">
+    <div class="r-head">
+      <div class="name">BARAKA WEST MINI HARDWARE</div>
+      <div class="sub">Kabarnet Branches</div>
+    </div>
+    <hr>
+    <div id="receipt-date" style="font-size:12px; color:var(--muted); margin-bottom:10px; font-family:'Inter',sans-serif;"></div>
+    <table>
+      <tr><td>Item</td><td style="text-align:right;" id="receipt-item"></td></tr>
+      <tr><td>Quantity</td><td style="text-align:right;" id="receipt-qty"></td></tr>
+      <tr><td>Discount</td><td style="text-align:right;" id="receipt-unit"></td></tr>
+      <tr><td>Payment</td><td style="text-align:right; text-transform:capitalize;" id="receipt-payment"></td></tr>
+    </table>
+    <hr>
+    <div class="r-total"><span>Total</span><span id="receipt-total"></span></div>
+    <div class="r-id" id="receipt-sale-id"></div>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="window.print()">Print</button>
+      <button class="btn btn-ghost" style="flex:1;" id="receipt-wa-btn">WhatsApp</button>
+      <button class="btn btn-primary" style="flex:1;" id="receipt-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ORDER DETAIL ═══════════ -->
+<div class="modal-backdrop" id="order-detail-backdrop">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <h3 id="order-detail-title">Order</h3>
+      <button class="modal-close" id="order-detail-close">&times;</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <div>
+        <div style="font-family:'Fraunces',serif; font-size:24px; color:var(--espresso);" id="order-detail-total">KSh 0</div>
+        <div style="font-size:13px; color:var(--muted); margin-top:2px;" id="order-detail-customer">—</div>
+      </div>
+      <span id="order-detail-status-badge"></span>
+    </div>
+
+    <div style="font-size:12px; color:var(--muted); margin-bottom:16px;" id="order-detail-created"></div>
+
+    <div id="order-detail-payment-section" style="background:var(--cream); border-radius:10px; padding:14px 16px; margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px;">
+        <span style="color:var(--muted);">Amount paid</span><span id="order-detail-paid">KSh 0</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600;">
+        <span>Balance due</span><span id="order-detail-balance">KSh 0</span>
+      </div>
+      <button class="btn btn-primary btn-sm" id="order-detail-record-payment-btn" style="width:100%; margin-top:12px;">+ Record Payment</button>
+    </div>
+
+    <h4 style="font-size:14px; margin-bottom:10px;">Product List</h4>
+    <div id="order-detail-items" style="margin-bottom:18px;"></div>
+
+    <div style="border:1px solid var(--line); border-radius:10px; padding:14px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div style="font-weight:600; font-size:14px; color:var(--espresso);">Invoice</div>
+          <div style="font-size:12px; color:var(--muted);" id="order-detail-invoice-number"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" id="order-detail-download-btn">Download</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" id="order-detail-share-btn">Share</button>
+      </div>
+    </div>
+    <div id="order-detail-undo" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════ CONFIG ═══════════════════════ */
+const API_BASE = window.BARAKA_API_BASE || '/api';
+let authToken = localStorage.getItem('baraka_token') || null;
+let currentAdmin = null;
+
+/* ═══════════════════════ HELPERS ═══════════════════════ */
+function money(n){
+  const num = Number(n) || 0;
+  return `KSh ${num.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
+// Escapes quotes too, so it is safe inside attribute values as well as text.
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+// Only plain https image links may go into a CSS url(); anything else is dropped.
+function cssImageUrl(url){
+  return /^https:\/\/[^\s'"()\\]+$/.test(url || '') ? url : '';
+}
+function showToast(msg, type = 'success'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type === 'error' ? 'show error' : 'show';
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => { t.className = t.className.replace('show', ''); }, 3200);
+}
+function isOfflineError(err){
+  return err?.offline === true || (typeof navigator !== 'undefined' && navigator.onLine === false);
+}
+async function api(path, options = {}){
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (authToken && !options.noAuth) headers['Authorization'] = `Bearer ${authToken}`;
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch (networkError) {
+    const err = new Error('No internet connection — working offline.');
+    err.offline = true;
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* no body */ }
+  if (res.status === 401 && authToken && !options.noAuth) {
+    // Signed out elsewhere (password changed, account removed): back to sign-in.
+    authToken = null; currentAdmin = null;
+    localStorage.removeItem('baraka_token');
+    showLogin();
+  }
+  if (!res.ok) {
+    const err = new Error(data?.error || `Request failed (${res.status})`);
+    err.status = res.status; err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+/* ═══════════════════════ AUTH ═══════════════════════ */
+async function checkSession(){
+  if (!authToken) return showLogin();
+  try {
+    const data = await api('/auth?action=me');
+    currentAdmin = data.admin;
+    try { localStorage.setItem('baraka_admin', JSON.stringify(currentAdmin)); } catch (_) {}
+    showApp();
+  } catch (err) {
+    // No internet: keep the session and open the app with the last known account.
+    if (isOfflineError(err)) {
+      try { currentAdmin = JSON.parse(localStorage.getItem('baraka_admin') || 'null'); } catch (_) { currentAdmin = null; }
+      if (currentAdmin) return showApp();
+    }
+    authToken = null;
+    localStorage.removeItem('baraka_token');
+    showLogin();
+  }
+}
+
+function showLogin(){
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+}
+
+function showApp(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('who-username').textContent = currentAdmin?.username || '—';
+  document.getElementById('who-role').textContent = currentAdmin?.role || '';
+  if (window.applyRole) window.applyRole(currentAdmin?.role);
+  loadDashboard();
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  try {
+    const data = await api('/auth?action=login', { method: 'POST', body: JSON.stringify({ username, password }), noAuth: true });
+    authToken = data.token;
+    currentAdmin = data.admin;
+    localStorage.setItem('baraka_token', authToken);
+    try { localStorage.setItem('baraka_admin', JSON.stringify(currentAdmin)); } catch (_) {}
+    showApp();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  authToken = null;
+  currentAdmin = null;
+  localStorage.removeItem('baraka_token');
+  showLogin();
+});
+
+/* ═══════════════════════ CHANGE PASSWORD ═══════════════════════ */
+(function setupChangePassword(){
+  const backdrop = document.getElementById('password-modal-backdrop');
+  const form = document.getElementById('password-form');
+  const errEl = document.getElementById('password-form-error');
+  const saveBtn = document.getElementById('password-save-btn');
+  const close = () => { backdrop.classList.remove('open'); form.reset(); errEl.style.display = 'none'; };
+  const fail = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; };
+
+  document.getElementById('change-password-btn').addEventListener('click', () => {
+    form.reset();
+    errEl.style.display = 'none';
+    backdrop.classList.add('open');
+    document.getElementById('pw-current').focus();
+  });
+  document.getElementById('password-modal-close').addEventListener('click', close);
+  document.getElementById('password-cancel-btn').addEventListener('click', close);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const currentPassword = document.getElementById('pw-current').value;
+    const newPassword = document.getElementById('pw-new').value;
+    if (newPassword.length < 10) return fail('New password must be at least 10 characters.');
+    if (newPassword !== document.getElementById('pw-confirm').value) return fail('The two new passwords do not match.');
+    if (newPassword === currentPassword) return fail('Choose a password different from the current one.');
+    saveBtn.disabled = true;
+    try {
+      const changed = await api('/auth?action=change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) });
+      if (changed?.token) { authToken = changed.token; localStorage.setItem('baraka_token', authToken); }
+      close();
+      showToast('Password changed. Other devices have been signed out.');
+    } catch (err) {
+      fail(err.message);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+})();
+
+/* ═══════════════════════ NAVIGATION ═══════════════════════ */
+function goToPage(pageName){
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll(`[data-page="${pageName}"]`).forEach(n => n.classList.add('active'));
+  document.getElementById(`page-${pageName}`).classList.add('active');
+  if (pageName === 'products') loadProducts();
+  if (pageName === 'pos') { loadProductsForPos(); loadRecentSales(); }
+  if (pageName === 'analytics') loadAnalytics();
+  if (pageName === 'credit') loadCredit();
+  if (pageName === 'dashboard') loadDashboard();
+  if (pageName === 'quotations') loadQuotations();
+  if (pageName === 'new-quote') loadProductsForQuote();
+  if (window.onPageOpen) window.onPageOpen(pageName);
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('open');
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => goToPage(item.dataset.page));
+});
+document.querySelectorAll('.tab-item').forEach(item => {
+  item.addEventListener('click', () => goToPage(item.dataset.page));
+});
+document.getElementById('fab-new-sale').addEventListener('click', () => goToPage('pos'));
+
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.add('open');
+    sidebarBackdrop.classList.add('open');
+  });
+}
+sidebarBackdrop.addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  sidebarBackdrop.classList.remove('open');
+});
+
+/* ═══════════════════════ DASHBOARD ═══════════════════════ */
+async function loadDashboard(){
+  try {
+    const [summary, lowStock, topProducts] = await Promise.all([
+      api('/sales/reports?type=summary'),
+      api('/products?alerts=low-stock'),
+      api('/sales/reports?type=top-products&limit=5'),
+    ]);
+    const stats = document.querySelectorAll('#dash-stats .stat-card');
+    stats[0].querySelector('.value').textContent = money(summary.today.revenue);
+    const setSub = (card, html) => {
+      const existing = card.querySelector('.sub');
+      if (existing) existing.remove();
+      card.insertAdjacentHTML('beforeend', `<div class="sub">${html}</div>`);
+    };
+    setSub(stats[0], `${summary.today.transactions} sale${summary.today.transactions === 1 ? '' : 's'}`);
+    stats[1].querySelector('.value').textContent = money(summary.today.profit);
+    stats[2].querySelector('.value').textContent = money(summary.last_7_days.revenue);
+    setSub(stats[2], `${summary.last_7_days.transactions} sales`);
+    stats[3].querySelector('.value').textContent = lowStock.length;
+    setSub(stats[3], lowStock.length === 0 ? 'All good' : 'Needs restocking');
+
+    // Mobile hero card
+    document.getElementById('hero-username').textContent = currentAdmin?.username || 'Baraka Admin';
+    document.getElementById('hero-revenue').textContent = money(summary.today.revenue);
+    document.getElementById('hero-revenue-sub').textContent = summary.today.transactions
+      ? `${summary.today.transactions} sale${summary.today.transactions === 1 ? '' : 's'} today`
+      : 'No sales yet today';
+
+    document.getElementById('dash-low-stock').innerHTML = lowStock.length
+      ? lowStock.map(p => `<div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px;"><span>${escapeHtml(p.name)}</span><span class="badge badge-warn">${window.qtyLabel ? qtyLabel(p.stock_quantity, p.unit) : p.stock_quantity} left</span></div>`).join('')
+      : `<p style="color:var(--muted); font-size:14px;">No products below their alert threshold.</p>`;
+
+    document.getElementById('dash-top-products').innerHTML = topProducts.length
+      ? topProducts.map((p, i) => `<div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px;"><span>${i + 1}. ${escapeHtml(p.product_name)}</span><span class="mono">${money(p.total_revenue)}</span></div>`).join('')
+      : `<p style="color:var(--muted); font-size:14px;">No sales yet.</p>`;
+
+    await updateGettingStarted();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function updateGettingStarted(){
+  if (localStorage.getItem('baraka_hide_onboarding') === '1') return;
+  try {
+    const [products, orders, customers] = await Promise.all([
+      api('/products'),
+      api('/orders'),
+      api('/customers'),
+    ]);
+
+    const steps = [
+      { done: products.length > 0, title: 'Add your first product', desc: 'Add what you sell so you can start logging sales.', action: () => goToPage('products') },
+      { done: orders.length > 0, title: 'Make your first sale', desc: 'Log a cash, M-Pesa, or credit sale.', action: () => goToPage('pos') },
+      { done: orders.some(o => o.payment_status !== 'paid'), title: 'Send your first invoice', desc: 'Record a sale to be paid later.', action: () => goToPage('pos') },
+      { done: customers.length > 0, title: 'Add a credit customer', desc: 'Track customers who buy on credit.', action: () => goToPage('credit') },
+    ];
+
+    const doneCount = steps.filter(s => s.done).length;
+    // Once the shop is selling, the setup checklist only takes space.
+    if (doneCount >= steps.length || (products.length > 0 && orders.length > 0)) {
+      document.getElementById('getting-started-card').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('getting-started-card').style.display = 'block';
+    document.getElementById('getting-started-progress').textContent = `${doneCount}/${steps.length}`;
+    document.getElementById('getting-started-steps').innerHTML = steps.map((s, i) => `
+      <div style="display:flex; align-items:center; gap:14px; padding:12px 0; ${i < steps.length - 1 ? 'border-bottom:1px solid var(--line);' : ''} ${s.done ? 'opacity:0.5;' : ''}">
+        <div style="width:26px; height:26px; border-radius:50%; border:2px solid ${s.done ? 'var(--success)' : 'var(--gold)'}; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:${s.done ? 'var(--success)' : 'var(--gold-deep)'}; flex-shrink:0;">
+          ${s.done ? '&#10003;' : i + 1}
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:14px; ${s.done ? 'text-decoration:line-through;' : ''}">${s.title}</div>
+          <div style="font-size:12.5px; color:var(--muted);">${s.desc}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) { /* silent — onboarding card is non-critical */ }
+}
+
+/* ═══════════════════════ PRODUCTS ═══════════════════════ */
+let allProducts = [];
+let activeCategory = 'all';
+
+async function loadProducts(){
+  try {
+    allProducts = await api('/products');
+    renderProductsTable();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function renderProductsTable(){
+  const search = document.getElementById('product-search').value.trim().toLowerCase();
+  let rows = allProducts;
+  if (activeCategory !== 'all') rows = rows.filter(p => p.category === activeCategory);
+  if (search) rows = rows.filter(p => p.name.toLowerCase().includes(search));
+
+  const tbody = document.getElementById('products-tbody');
+  const mobileList = document.getElementById('products-mobile-list');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No products found.</td></tr>`;
+    mobileList.innerHTML = `<div class="empty-state">No products found.</div>`;
+    return;
+  }
+
+  function statusBadgeFor(p){
+    const lowStock = p.stock_quantity > 0 && p.stock_quantity <= (p.low_stock_threshold ?? 5);
+    return p.is_active === false
+      ? `<span class="badge badge-danger">Inactive</span>`
+      : p.stock_quantity <= 0
+        ? `<span class="badge badge-danger">Out of stock</span>`
+        : lowStock
+          ? `<span class="badge badge-warn">Low stock</span>`
+          : `<span class="badge badge-success">In stock</span>`;
+  }
+
+  mobileList.innerHTML = rows.map(p => `
+    <div class="m-card" onclick="openEditProduct(${p.id})">
+      <div class="m-thumb" style="background-image:url('${cssImageUrl(p.image_url)}')"></div>
+      <div class="m-info">
+        <div class="m-title">${escapeHtml(p.name)}</div>
+        <div class="m-sub">${escapeHtml(p.category)}${p.size ? ' · ' + escapeHtml(p.size) : ''}</div>
+      </div>
+      <div class="m-right">
+        <div class="m-price">${money(p.price)}</div>
+        <div style="margin-top:4px;">${statusBadgeFor(p)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  tbody.innerHTML = rows.map(p => {
+    return `
+      <tr>
+        <td>
+          <div class="prod-name-cell">
+            <div class="prod-thumb" style="background-image:url('${cssImageUrl(p.image_url)}')"></div>
+            <div>
+              <div>${escapeHtml(p.name)}</div>
+              ${p.size ? `<div class="meta">${escapeHtml(p.size)}</div>` : ''}
+            </div>
+          </div>
+        </td>
+        <td>${escapeHtml(p.category)}</td>
+        <td>${money(p.price)}</td>
+        <td>${window.stockCell ? stockCell(p) : p.stock_quantity}</td>
+        <td>${statusBadgeFor(p)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" data-roles="owner,manager" onclick="event.stopPropagation(); openStockTake(${p.id})" aria-label="Count stock" title="Count stock / damaged">&#9878;</button>
+            <button class="icon-btn" data-roles="owner,manager" onclick="event.stopPropagation(); openEditProduct(${p.id})" aria-label="Edit">&#9998;</button>
+            <button class="icon-btn danger" data-roles="owner" onclick="event.stopPropagation(); deleteProduct(${p.id})" aria-label="Delete">&#128465;</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+  if (window.applyRole) window.applyRole(currentAdmin?.role);
+}
+
+const BARAKA_CATALOG = [
+  { name: 'Orthopedic Support King', category: 'Mattresses & Cushions', size: '6x6 ft', hint: 'Firm support, high-density foam' },
+  { name: 'Cloud Density Queen', category: 'Mattresses & Cushions', size: '5x6.25 ft', hint: 'Medium-soft, quilted cover' },
+  { name: 'Custom-Cut Cushion Set', category: 'Mattresses & Cushions', size: 'Made to size', hint: 'Any shape, any density' },
+  { name: 'Heavy Chinese Textile', category: 'Premium Fabrics', size: '150cm width', hint: 'Daily-use sofas & dining chairs' },
+  { name: 'Crushed Velvet', category: 'Premium Fabrics', size: '140cm width', hint: 'Statement furniture, luxury finish' },
+  { name: 'Genuine Top-Grain Leather', category: 'Elite Furniture Leather', size: 'Per hide', hint: 'Sofas & executive seating' },
+  { name: 'Heavy-Duty Faux Leather', category: 'Elite Furniture Leather', size: '137cm width', hint: 'Commercial-grade, durable' },
+  { name: 'Brushed Copper Handles', category: 'Cabinetry & Joinery Hardware', size: 'Sold per piece', hint: 'Warm brushed-copper finish' },
+  { name: 'Soft-Close Hinges', category: 'Cabinetry & Joinery Hardware', size: 'Sold per pair', hint: 'Rated for daily commercial use' },
+];
+
+function switchStockTab(tab){
+  document.getElementById('stock-tab-mystock').classList.toggle('active', tab === 'mystock');
+  document.getElementById('stock-tab-catalog').classList.toggle('active', tab === 'catalog');
+  document.getElementById('stock-view-mystock').style.display = tab === 'mystock' ? 'block' : 'none';
+  document.getElementById('stock-view-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
+  if (tab === 'catalog') renderCatalog();
+}
+
+function renderCatalog(){
+  document.getElementById('catalog-list').innerHTML = BARAKA_CATALOG.map((item, i) => `
+    <div class="card" style="cursor:pointer;" onclick="quickAddFromCatalog(${i})">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div style="font-weight:600; font-size:14px;">${escapeHtml(item.name)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(item.category)} &middot; ${escapeHtml(item.size)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${escapeHtml(item.hint)}</div>
+        </div>
+        <span style="font-size:20px; color:var(--gold-deep);">+</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function quickAddFromCatalog(index){
+  const item = BARAKA_CATALOG[index];
+  openAddProduct();
+  document.getElementById('product-name').value = item.name;
+  document.getElementById('product-category').value = item.category;
+  document.getElementById('product-size').value = item.size;
+  switchStockTab('mystock');
+}
+
+document.getElementById('product-search').addEventListener('input', renderProductsTable);
+
+document.getElementById('category-pills').addEventListener('click', (e) => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  document.querySelectorAll('#category-pills .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  activeCategory = btn.dataset.cat;
+  renderProductsTable();
+});
+
+let editingProductId = null;
+
+function openAddProduct(){
+  editingProductId = null;
+  document.getElementById('product-modal-title').textContent = 'Add product';
+  ['product-name','product-price','product-trade-price','product-stock','product-cost','product-image-url','product-description','product-size','product-barcode'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('product-unit').value = 'piece';
+  document.getElementById('product-image-file').value = '';
+  document.getElementById('product-image-preview').style.display = 'none';
+  document.getElementById('product-category').value = 'Mattresses & Cushions';
+  document.getElementById('product-low-stock').value = 5;
+  document.getElementById('product-form-error').style.display = 'none';
+  document.getElementById('product-modal-backdrop').classList.add('open');
+}
+
+function openEditProduct(id){
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  editingProductId = id;
+  document.getElementById('product-modal-title').textContent = 'Edit product';
+  document.getElementById('product-name').value = p.name;
+  document.getElementById('product-category').value = p.category;
+  document.getElementById('product-price').value = p.price;
+  document.getElementById('product-stock').value = p.stock_quantity;
+  document.getElementById('product-low-stock').value = p.low_stock_threshold ?? 5;
+  document.getElementById('product-cost').value = p.cost_price ?? '';
+  document.getElementById('product-trade-price').value = p.trade_price ?? '';
+  document.getElementById('product-unit').value = p.unit || 'piece';
+  document.getElementById('product-barcode').value = p.barcode || '';
+  document.getElementById('product-image-url').value = p.image_url ?? '';
+  document.getElementById('product-description').value = p.description ?? '';
+  document.getElementById('product-size').value = p.size ?? '';
+  document.getElementById('product-image-file').value = '';
+  if (p.image_url) {
+    document.getElementById('product-image-preview-img').src = p.image_url;
+    document.getElementById('product-image-preview').style.display = 'block';
+  } else {
+    document.getElementById('product-image-preview').style.display = 'none';
+  }
+  document.getElementById('product-form-error').style.display = 'none';
+  document.getElementById('product-modal-backdrop').classList.add('open');
+}
+
+function closeProductModal(){
+  document.getElementById('product-modal-backdrop').classList.remove('open');
+}
+
+document.getElementById('add-product-btn').addEventListener('click', openAddProduct);
+document.getElementById('product-modal-close').addEventListener('click', closeProductModal);
+document.getElementById('product-cancel-btn').addEventListener('click', closeProductModal);
+
+document.getElementById('product-image-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('product-image-preview-img').src = ev.target.result;
+    document.getElementById('product-image-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+async function uploadProductImage(productId){
+  const fileInput = document.getElementById('product-image-file');
+  const file = fileInput.files[0];
+  if (!file) return;
+  const formData = new FormData();
+  formData.append('image', file);
+  const headers = {};
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(`${API_BASE}/products/${productId}/image`, { method: 'POST', body: formData, headers });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error || 'Image upload failed.');
+  return data.image_url;
+}
+
+document.getElementById('product-save-btn').addEventListener('click', async () => {
+  const errEl = document.getElementById('product-form-error');
+  errEl.style.display = 'none';
+  const payload = {
+    name: document.getElementById('product-name').value.trim(),
+    category: document.getElementById('product-category').value,
+    price: document.getElementById('product-price').value,
+    stock_quantity: document.getElementById('product-stock').value,
+    low_stock_threshold: document.getElementById('product-low-stock').value || 5,
+    cost_price: document.getElementById('product-cost').value || 0,
+    trade_price: document.getElementById('product-trade-price').value === '' ? null : document.getElementById('product-trade-price').value,
+    price_breaks: window.readPriceBreaks ? readPriceBreaks() : undefined,
+    units: window.readProductUnits ? readProductUnits() : undefined,
+    unit: document.getElementById('product-unit').value,
+    barcode: document.getElementById('product-barcode').value.trim(),
+    image_url: document.getElementById('product-image-url').value.trim(),
+    description: document.getElementById('product-description').value.trim(),
+    size: document.getElementById('product-size').value.trim(),
+  };
+  try {
+    let productId = editingProductId;
+    if (editingProductId) {
+      await api(`/products/${editingProductId}`, { method: 'PUT', body: JSON.stringify(payload) });
+    } else {
+      const created = await api('/products', { method: 'POST', body: JSON.stringify(payload) });
+      productId = created.id;
+    }
+    if (document.getElementById('product-image-file').files[0]) {
+      await uploadProductImage(productId);
+    }
+    showToast(editingProductId ? 'Product updated.' : 'Product added.');
+    closeProductModal();
+    await loadProducts();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+});
+
+async function deleteProduct(id){
+  if (!confirm('Deactivate this product? Sales history will be preserved.')) return;
+  try {
+    await api(`/products/${id}`, { method: 'DELETE' });
+    showToast('Product deactivated.');
+    await loadProducts();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+/* ═══════════════════════ LOG A SALE (POS) — CART ═══════════════════════ */
+let posCart = [];
+
+async function loadProductsForPos(){
+  try {
+    if (!allProducts.length) allProducts = await api('/products');
+    allCustomers = await api('/customers');
+    const custSel = document.getElementById('pos-customer');
+    custSel.innerHTML = '<option value="">Select customer...</option><option value="__new">+ Add a new customer…</option>' +
+      allCustomers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}</option>`).join('');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function posSearchResults(query){
+  const resultsEl = document.getElementById('pos-search-results');
+  if (!query.trim()) { resultsEl.style.display = 'none'; resultsEl.innerHTML = ''; return; }
+  const matches = allProducts
+    .filter(p => p.is_active !== false && p.stock_quantity > 0)
+    .filter(p => p.name.toLowerCase().includes(query.trim().toLowerCase()) || (p.barcode && p.barcode === query.trim()) || `BW${String(p.id).padStart(5, '0')}` === query.trim().toUpperCase())
+    .slice(0, 8);
+  if (!matches.length) {
+    resultsEl.style.display = 'block';
+    resultsEl.innerHTML = `<div style="padding:12px; font-size:13.5px; color:var(--muted);">No matching products.</div>`;
+    return;
+  }
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = matches.map(p => `
+    <div onclick="addToPosCart(${p.id})" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; cursor:pointer; border-bottom:1px solid var(--line);">
+      <span style="font-size:13.5px;">${escapeHtml(p.name)}<span style="color:var(--muted); font-size:11.5px; margin-left:6px;">${p.stock_quantity} in stock</span></span>
+      <span style="font-size:13.5px; font-weight:600;">${money(p.price)}</span>
+    </div>
+  `).join('');
+}
+
+document.getElementById('pos-search').addEventListener('input', (e) => posSearchResults(e.target.value));
+
+function addToPosCart(productId){
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+  const existing = posCart.find(c => c.product_id === productId);
+  if (existing) {
+    if (existing.qty + 1 <= Number(product.stock_quantity)) existing.qty += 1;
+    else showToast(`Only ${product.stock_quantity} of ${product.name} in stock.`, 'error');
+  } else {
+    posCart.push({ product_id: productId, name: product.name, price: Number(product.price), trade_price: Number(product.trade_price) || 0,
+                   unit: product.unit || 'piece', stock: Number(product.stock_quantity), qty: Math.min(1, Number(product.stock_quantity)) });
+  }
+  document.getElementById('pos-search').value = '';
+  document.getElementById('pos-search-results').style.display = 'none';
+  renderPosCart();
+}
+
+function updatePosCartQty(productId, delta){
+  const item = posCart.find(c => c.product_id === productId);
+  if (!item) return;
+  const newQty = Math.round((item.qty + delta) * 100) / 100;
+  if (newQty <= 0) {
+    posCart = posCart.filter(c => c.product_id !== productId);
+  } else if (newQty > item.stock) {
+    showToast(`Only ${item.stock} of ${item.name} in stock.`, 'error');
+  } else {
+    item.qty = newQty;
+  }
+  renderPosCart();
+}
+
+function removeFromPosCart(productId){
+  posCart = posCart.filter(c => c.product_id !== productId);
+  renderPosCart();
+}
+
+function renderPosCart(){
+  const listEl = document.getElementById('pos-cart-list');
+  const countEl = document.getElementById('pos-cart-count');
+  const totalEl = document.getElementById('pos-cart-total');
+
+  if (!posCart.length) {
+    listEl.innerHTML = `<p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0;">Your sale is empty. Search above to add a product.</p>`;
+    countEl.textContent = '0 items';
+    totalEl.textContent = money(0);
+    return;
+  }
+
+  listEl.innerHTML = posCart.map(item => `
+    <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);">
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+        <div style="font-size:12px; color:var(--muted);">${money(window.posPrice ? posPrice(item) : item.price)} per ${window.unitShort ? unitShort(item.unit) : 'item'}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="updatePosCartQty(${item.product_id}, -1)" style="width:26px; height:26px; border-radius:6px; border:1px solid var(--line); background:var(--paper); cursor:pointer;">−</button>
+        <input type="number" min="0.01" step="0.01" value="${item.qty}" aria-label="Quantity" onchange="setPosCartQty(${item.product_id}, this.value)" style="width:62px; text-align:center; font-size:14px; padding:4px; border:1px solid var(--line); border-radius:6px;">
+        <span style="font-size:11.5px; color:var(--muted);">${window.unitShort ? unitShort(item.unit) : ''}</span>
+        <button type="button" onclick="updatePosCartQty(${item.product_id}, 1)" style="width:26px; height:26px; border-radius:6px; border:1px solid var(--line); background:var(--paper); cursor:pointer;">+</button>
+      </div>
+      <div style="min-width:70px; text-align:right; font-size:13.5px; font-weight:600;">${money((window.posPrice ? posPrice(item) : item.price) * item.qty)}</div>
+      <button type="button" onclick="removeFromPosCart(${item.product_id})" style="background:none; border:none; color:var(--danger); font-size:16px; cursor:pointer; padding:0 2px;">&times;</button>
+    </div>
+  `).join('');
+
+  const totalAmount = posCart.reduce((sum, c) => sum + (window.posPrice ? posPrice(c) : c.price) * c.qty, 0);
+  countEl.textContent = `${posCart.length} item${posCart.length === 1 ? '' : 's'}${window.posTradeNote ? posTradeNote() : ''}`;
+  totalEl.textContent = money(totalAmount);
+}
+
+document.getElementById('pos-payment').addEventListener('change', (e) => {
+  document.getElementById('pos-customer-field').style.display = e.target.value === 'credit' ? 'block' : 'none';
+  document.getElementById('pos-mpesa-field').style.display = e.target.value === 'mpesa' ? 'block' : 'none';
+});
+
+function setPosCartQty(productId, value){
+  const item = posCart.find(c => c.product_id === productId);
+  if (!item) return;
+  const qty = Math.round(Number(value) * 100) / 100;
+  if (!(qty > 0)) posCart = posCart.filter(c => c.product_id !== productId);
+  else if (qty > item.stock) { showToast(`Only ${item.stock} ${item.unit || ''} of ${item.name} in stock.`, 'error'); }
+  else item.qty = qty;
+  renderPosCart();
+}
+
+async function submitPosOrder(payNow, allowOverLimit){
+  const errEl = document.getElementById('pos-error');
+  errEl.style.display = 'none';
+
+  if (!posCart.length) { errEl.textContent = 'Add at least one product to the sale.'; errEl.style.display = 'block'; return; }
+
+  const payment_method = document.getElementById('pos-payment').value;
+  const selectedCustomerId = document.getElementById('pos-selected-customer-id').value;
+  const creditCustomerId = payment_method === 'credit' ? Number(document.getElementById('pos-customer').value) : undefined;
+  if (payment_method === 'credit' && !creditCustomerId) { errEl.textContent = 'Select a credit customer.'; errEl.style.display = 'block'; return; }
+
+  const customer = allCustomers.find(c => String(c.id) === String(selectedCustomerId));
+
+  try {
+    const saleBody = {
+        customer_id: creditCustomerId || (selectedCustomerId ? Number(selectedCustomerId) : null),
+        customer_name: customer?.name,
+        customer_phone: customer?.phone,
+        items: posCart.map(item => ({ product_id: item.product_id, quantity: item.qty, ...(item.agreed != null ? { price: item.agreed } : {}) })),
+        allow_below_cost: window.__allowBelowCost === true,
+        payment_method: payNow ? payment_method : 'invoice',
+        pay_now: payNow,
+        mpesa_reference: document.getElementById('pos-mpesa-ref').value.trim() || undefined,
+        allow_over_limit: allowOverLimit === true,
+        client_ref: window.newClientRef ? newClientRef() : undefined,
+        branch_id: window.sellingBranchId ? sellingBranchId() : undefined,
+        use_deposit: window.posDepositToUse ? posDepositToUse() : undefined,
+    };
+    let result;
+    try {
+      result = await api('/orders', { method: 'POST', body: JSON.stringify(saleBody) });
+    } catch (sendErr) {
+      // No internet: keep the sale on this device and send it when back online.
+      if (!isOfflineError(sendErr)) throw sendErr;
+      result = queueOfflineSale(saleBody, posCart);
+    }
+    window.__allowBelowCost = false;
+    window.lastReceipt = {
+      discount: Number(result.discount) || 0,
+      order_number: result.order_number, invoice_number: result.invoice_number, total: result.total_amount,
+      paid: result.payment_status === 'paid', method: payNow ? payment_method : 'invoice', due_date: result.due_date,
+      customer: allCustomers.find(c => String(c.id) === String(creditCustomerId || selectedCustomerId)) || null,
+      items: posCart.map(i => ({ name: i.name, qty: i.qty, unit: i.unit, price: i.agreed != null ? i.agreed : (window.posPrice ? posPrice(i) : i.price) })),
+      deposit_used: Number(result.deposit_used) || 0,
+    };
+
+    showToast(payNow
+      ? `Sale logged: ${result.order_number} — ${money(result.total_amount)}`
+      : `Invoice ${result.invoice_number} recorded — ${money(result.total_amount)} due`);
+
+    document.getElementById('receipt-date').textContent = new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+    document.getElementById('receipt-item').innerHTML = posCart.map(i => `${i.qty}${window.unitShort ? ' ' + unitShort(i.unit) : ''} × ${escapeHtml(i.name)}`).join('<br>');
+    document.getElementById('receipt-qty').textContent = posCart.length + (posCart.length === 1 ? ' item' : ' items');
+    document.getElementById('receipt-unit').textContent = Number(result.discount) > 0 ? `− ${money(result.discount)} discount` : '—';
+    document.getElementById('receipt-payment').textContent = payNow
+      ? (document.getElementById('pos-mpesa-ref').value.trim() ? `${payment_method} (${document.getElementById('pos-mpesa-ref').value.trim()})` : payment_method)
+      : `Owed${result.due_date ? ' — due ' + new Date(result.due_date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' }) : ''}`;
+    document.getElementById('receipt-total').textContent = money(result.total_amount);
+    document.getElementById('receipt-sale-id').textContent = `${result.order_number} · ${result.invoice_number}`;
+    document.getElementById('receipt-backdrop').classList.add('open');
+
+    posCart = [];
+    renderPosCart();
+    document.getElementById('pos-mpesa-ref').value = '';
+    document.getElementById('pos-selected-customer-id').value = '';
+    document.getElementById('pos-customer-summary-text').textContent = 'No customer selected';
+    document.getElementById('pos-customer-summary-text').style.color = 'var(--muted)';
+    try {
+      allProducts = await api('/products');
+      await loadProductsForPos();
+      loadRecentSales();
+    } catch (_) { /* offline: the till keeps working with the products already loaded */ }
+  } catch (err) {
+    // Below the buying price: the owner or a manager may choose to sell at a loss.
+    if (err.data?.code === 'BELOW_COST' && window.__allowBelowCost !== true && ['owner', 'manager'].includes(currentAdmin?.role)
+        && confirm(`${err.message}\n\nSell at a loss anyway?`)) {
+      window.__allowBelowCost = true;
+      return submitPosOrder(payNow, allowOverLimit);
+    }
+    window.__allowBelowCost = false;
+    // Over the credit limit: the owner or a manager may choose to go ahead.
+    if (err.data?.code === 'CREDIT_LIMIT' && !allowOverLimit && ['owner', 'manager'].includes(currentAdmin?.role)
+        && confirm(`${err.message}\n\nSell anyway?`)) {
+      return submitPosOrder(payNow, true);
+    }
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+}
+
+document.getElementById('pos-confirm-btn').addEventListener('click', () => submitPosOrder(true));
+// "+ Add a new customer…" in the credit customer list opens the new-customer form right here.
+document.getElementById('pos-customer').addEventListener('change', (e) => {
+  if (e.target.value !== '__new') return;
+  e.target.value = '';
+  openAddCustomer(true);
+});
+document.getElementById('pos-invoice-btn').addEventListener('click', () => submitPosOrder(false));
+
+document.getElementById('receipt-close-btn').addEventListener('click', () => {
+  document.getElementById('receipt-backdrop').classList.remove('open');
+});
+
+let currentOrderId = null;
+
+async function openOrderDetail(orderId){
+  try {
+    const order = await api(`/orders/${orderId}`);
+    currentOrderId = orderId;
+
+    document.getElementById('order-detail-title').textContent = `Order ${order.order_number}`;
+    document.getElementById('order-detail-total').textContent = money(order.total_amount);
+    document.getElementById('order-detail-customer').textContent = order.customer_name || 'Walk-in Customer';
+    document.getElementById('order-detail-created').textContent = new Date(order.created_at).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+
+    const statusBadge = order.order_status === 'cancelled'
+      ? `<span class="badge badge-danger">Undone</span>`
+      : order.payment_status === 'paid'
+      ? `<span class="badge badge-success">Paid</span>`
+      : order.payment_status === 'partial'
+        ? `<span class="badge badge-warn">Partial</span>`
+        : `<span class="badge badge-warn">Pending</span>`;
+    document.getElementById('order-detail-status-badge').innerHTML = statusBadge;
+
+    document.getElementById('order-detail-paid').textContent = money(order.amount_paid);
+    const balance = Number(order.total_amount) - Number(order.amount_paid);
+    document.getElementById('order-detail-balance').textContent = money(balance);
+    document.getElementById('order-detail-record-payment-btn').style.display = balance > 0 && order.order_status !== 'cancelled' ? 'block' : 'none';
+    if (window.renderOrderUndo) renderOrderUndo(order);
+
+    document.getElementById('order-detail-items').innerHTML = (order.items || []).map(item => `
+      <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px;">
+        <div>
+          <div>${escapeHtml(item.product_name)}</div>
+          <div style="font-size:12px; color:var(--muted);">x${Number(item.quantity)} @ ${money(item.unit_price)} each</div>
+        </div>
+        <div style="font-weight:600;">${money(item.line_total)}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('order-detail-invoice-number').textContent = order.invoice_number || '—';
+    document.getElementById('order-detail-backdrop').classList.add('open');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+document.getElementById('order-detail-close').addEventListener('click', () => {
+  document.getElementById('order-detail-backdrop').classList.remove('open');
+});
+
+document.getElementById('order-detail-record-payment-btn').addEventListener('click', () => {
+  const amount = prompt('Enter payment amount (KSh):');
+  if (!amount) return;
+  recordOrderPayment(currentOrderId, Number(amount));
+});
+
+async function recordOrderPayment(orderId, amount){
+  try {
+    await api(`/orders/${orderId}?action=payment`, { method: 'POST', body: JSON.stringify({ amount }) });
+    showToast('Payment recorded.');
+    openOrderDetail(orderId);
+    loadRecentSales();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+document.getElementById('order-detail-download-btn').addEventListener('click', async () => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${currentOrderId}?action=invoice`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    if (!res.ok) throw new Error('Could not generate the invoice PDF.');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'invoice.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+
+document.getElementById('order-detail-share-btn').addEventListener('click', async () => {
+  try {
+    const order = await api(`/orders/${currentOrderId}`);
+    const itemSummary = (order.items || []).map(i => `${i.quantity} x ${i.product_name}`).join(', ');
+    const message = `Hi ${order.customer_name || ''}, here's your invoice ${order.invoice_number} from Baraka West Mini Hardware.\n\n${itemSummary}\n\nTotal: ${money(order.total_amount)}\nBalance due: ${money(Number(order.total_amount) - Number(order.amount_paid))}`;
+    const phone = (order.customer_phone || '').replace(/[^0-9]/g, '');
+    const waUrl = phone
+      ? `https://wa.me/${phone.startsWith('254') ? phone : '254' + phone.replace(/^0/, '')}?text=${encodeURIComponent(message)}`
+      : `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+
+async function loadRecentSales(){
+  try {
+    const orders = await api('/orders');
+    const recent = orders.slice(0, 8);
+    document.getElementById('pos-recent').innerHTML = recent.length
+      ? recent.map(o => {
+          const itemSummary = (o.order_items || []).map(i => `${Number(i.quantity)} × ${escapeHtml(i.product_name)}`).join(', ');
+          const statusBadge = o.order_status === 'cancelled'
+            ? `<span class="badge badge-danger">Undone</span>`
+            : o.payment_status === 'paid'
+            ? `<span class="badge badge-success">Paid</span>`
+            : o.payment_status === 'partial'
+              ? `<span class="badge badge-warn">Partial</span>`
+              : `<span class="badge badge-warn">Pending</span>`;
+          return `<div onclick="openOrderDetail(${o.id})" style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer;">
+            <span><span style="color:var(--gold-deep); font-weight:600;">${escapeHtml(o.order_number)}</span> ${itemSummary}</span>
+            <span style="display:flex; align-items:center; gap:8px;">${statusBadge}<span>${money(o.total_amount)}</span></span>
+          </div>`;
+        }).join('')
+      : `<p style="color:var(--muted); font-size:14px;">No sales yet.</p>`;
+  } catch (err) { /* silent */ }
+}
+
+/* ═══════════════════════ ANALYTICS ═══════════════════════ */
+async function loadAnalytics(){
+  try {
+    const [summary, topProducts] = await Promise.all([
+      api('/sales/reports?type=summary'),
+      api('/sales/reports?type=top-products&limit=15'),
+    ]);
+    const stats = document.querySelectorAll('#analytics-stats .stat-card');
+    stats[0].querySelector('.value').textContent = money(summary.today.revenue);
+    stats[1].querySelector('.value').textContent = money(summary.last_7_days.revenue);
+    stats[2].querySelector('.value').textContent = money(summary.this_month.revenue);
+    stats[3].querySelector('.value').textContent = summary.this_month.transactions;
+
+    document.getElementById('analytics-top-tbody').innerHTML = topProducts.length
+      ? topProducts.map(p => `<tr><td>${escapeHtml(p.product_name)}</td><td>${p.total_qty}</td><td>${money(p.total_revenue)}</td></tr>`).join('')
+      : `<tr><td colspan="3" class="empty-state">No sales in this period.</td></tr>`;
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+/* ═══════════════════════ QUOTATIONS ═══════════════════════ */
+let quoteCart = [];
+
+document.getElementById('new-quote-btn').addEventListener('click', () => goToPage('new-quote'));
+document.getElementById('quote-cancel-btn').addEventListener('click', () => { quoteCart = []; renderQuoteCart(); goToPage('quotations'); });
+
+async function loadQuotations(){
+  try {
+    const quotes = await api('/quotations');
+    const tbody = document.getElementById('quotes-tbody');
+
+    const stats = document.querySelectorAll('#quote-stats .stat-card');
+    const accepted = quotes.filter(q => q.status === 'accepted');
+    stats[0].querySelector('.value').textContent = money(accepted.reduce((s, q) => s + Number(q.total_amount), 0));
+    stats[1].querySelector('.value').textContent = quotes.filter(q => q.status === 'pending').length;
+    stats[2].querySelector('.value').textContent = accepted.length;
+    stats[3].querySelector('.value').textContent = quotes.filter(q => q.status === 'draft').length;
+
+    function quoteBadge(status){
+      if (status === 'accepted') return `<span class="badge badge-success">Sold</span>`;
+      if (status === 'declined') return `<span class="badge badge-danger">Declined</span>`;
+      if (status === 'draft') return `<span class="badge badge-warn">Draft</span>`;
+      return `<span class="badge badge-warn">Pending</span>`;
+    }
+
+    tbody.innerHTML = quotes.length
+      ? quotes.map(q => `
+        <tr>
+          <td style="color:var(--gold-deep); font-weight:600;">${escapeHtml(q.quote_number)}</td>
+          <td>${escapeHtml(q.customer_name)}</td>
+          <td>${money(q.total_amount)}</td>
+          <td>${quoteBadge(q.status)}</td>
+          <td>${new Date(q.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="downloadQuotePDF(${q.id})" aria-label="Download">&#8681;</button>
+              <button class="icon-btn" onclick="shareQuotePDF(${q.id})" aria-label="Share">&#8599;</button>
+              ${q.order_id ? '' : `<button class="icon-btn" onclick="depositForQuote(${q.id})" aria-label="Take a deposit" title="Take a deposit">KSh</button>`}
+              ${q.order_id ? '' : `<button class="icon-btn" onclick="convertQuote(${q.id})" aria-label="Turn into sale" title="Turn into sale">&#10003;</button>`}
+              <button class="icon-btn" onclick="duplicateQuote(${q.id})" aria-label="Duplicate" title="Duplicate">&#10697;</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : `<tr><td colspan="6" class="empty-state">No quotations yet.</td></tr>`;
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function loadProductsForQuote(){
+  try {
+    if (!allProducts.length) allProducts = await api('/products');
+    if (!allCustomers.length) allCustomers = await api('/customers');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function quoteSearchResults(query){
+  const resultsEl = document.getElementById('quote-search-results');
+  if (!query.trim()) { resultsEl.style.display = 'none'; resultsEl.innerHTML = ''; return; }
+  const matches = allProducts.filter(p => p.is_active !== false).filter(p => p.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
+  if (!matches.length) {
+    resultsEl.style.display = 'block';
+    resultsEl.innerHTML = `<div style="padding:12px; font-size:13.5px; color:var(--muted);">No matching products.</div>`;
+    return;
+  }
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = matches.map(p => `
+    <div onclick="addToQuoteCart(${p.id})" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; cursor:pointer; border-bottom:1px solid var(--line);">
+      <span style="font-size:13.5px;">${escapeHtml(p.name)}</span>
+      <span style="font-size:13.5px; font-weight:600;">${money(p.price)}</span>
+    </div>
+  `).join('');
+}
+document.getElementById('quote-search').addEventListener('input', (e) => quoteSearchResults(e.target.value));
+
+function addToQuoteCart(productId){
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+  const existing = quoteCart.find(c => c.product_id === productId);
+  if (existing) existing.qty += 1;
+  else quoteCart.push({ product_id: productId, name: product.name, price: product.price, qty: 1 });
+  document.getElementById('quote-search').value = '';
+  document.getElementById('quote-search-results').style.display = 'none';
+  renderQuoteCart();
+}
+
+function updateQuoteCartQty(productId, delta){
+  const item = quoteCart.find(c => c.product_id === productId);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) quoteCart = quoteCart.filter(c => c.product_id !== productId);
+  renderQuoteCart();
+}
+
+function renderQuoteCart(){
+  const listEl = document.getElementById('quote-cart-list');
+  if (!quoteCart.length) {
+    listEl.innerHTML = `<p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0;">Your quote is empty. Search above to add a product.</p>`;
+  } else {
+    listEl.innerHTML = quoteCart.map(item => `
+      <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13.5px; font-weight:600;">${escapeHtml(item.name)}</div>
+          <div style="font-size:12px; color:var(--muted);">${money(item.price)} each</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" onclick="updateQuoteCartQty(${item.product_id}, -1)" style="width:26px; height:26px; border-radius:6px; border:1px solid var(--line); background:var(--paper); cursor:pointer;">−</button>
+          <span style="min-width:20px; text-align:center;">${item.qty}</span>
+          <button type="button" onclick="updateQuoteCartQty(${item.product_id}, 1)" style="width:26px; height:26px; border-radius:6px; border:1px solid var(--line); background:var(--paper); cursor:pointer;">+</button>
+        </div>
+        <div style="min-width:70px; text-align:right; font-weight:600;">${money(item.price * item.qty)}</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('quote-cart-count').textContent = `${quoteCart.reduce((s, c) => s + c.qty, 0)} item${quoteCart.length === 1 ? '' : 's'}`;
+  document.getElementById('quote-cart-total').textContent = money(quoteCart.reduce((s, c) => s + c.price * c.qty, 0));
+}
+
+document.getElementById('quote-share-btn').addEventListener('click', async () => {
+  const errEl = document.getElementById('quote-error');
+  errEl.style.display = 'none';
+  if (!quoteCart.length) { errEl.textContent = 'Add at least one product to the quote.'; errEl.style.display = 'block'; return; }
+
+  const selectedCustomerId = document.getElementById('quote-selected-customer-id').value;
+  const customer = allCustomers.find(c => String(c.id) === String(selectedCustomerId));
+
+  try {
+    const quote = await api('/quotations', {
+      method: 'POST',
+      body: JSON.stringify({
+        customer_id: selectedCustomerId ? Number(selectedCustomerId) : null,
+        customer_name: customer?.name,
+        customer_phone: customer?.phone,
+        items: quoteCart.map(i => ({ product_id: i.product_id, quantity: i.qty })),
+      }),
+    });
+    showToast(`Quote ${quote.quote_number} created.`);
+    quoteCart = [];
+    renderQuoteCart();
+    document.getElementById('quote-selected-customer-id').value = '';
+    document.getElementById('quote-customer-summary-text').textContent = 'No customer selected';
+    document.getElementById('quote-customer-summary-text').style.color = 'var(--muted)';
+    shareQuotePDF(quote.id);
+    goToPage('quotations');
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+});
+
+async function downloadQuotePDF(quoteId){
+  try {
+    const res = await fetch(`${API_BASE}/quotations?id=${quoteId}&action=pdf`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) throw new Error('Could not generate the quote PDF.');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'quotation.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function shareQuotePDF(quoteId){
+  try {
+    const quote = await api(`/quotations?id=${quoteId}`);
+    const itemSummary = (quote.items || []).map(i => `${i.quantity} x ${i.product_name}`).join(', ');
+    const message = `Hi ${quote.customer_name || ''}, here's your quote ${quote.quote_number} from Baraka West Mini Hardware.\n\n${itemSummary}\n\nTotal: ${money(quote.total_amount)}`;
+    const phone = (quote.customer_phone || '').replace(/[^0-9]/g, '');
+    const waUrl = phone
+      ? `https://wa.me/${phone.startsWith('254') ? phone : '254' + phone.replace(/^0/, '')}?text=${encodeURIComponent(message)}`
+      : `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+/* ═══════════════════════ CREDIT LEDGER ═══════════════════════ */
+let allCustomers = [];
+
+async function loadCredit(){
+  try {
+    allCustomers = await api('/customers');
+    const tbody = document.getElementById('credit-tbody');
+    tbody.innerHTML = allCustomers.length
+      ? allCustomers.map(c => `
+        <tr>
+          <td>${escapeHtml(c.name)}${c.customer_type === 'trade' ? ' <span class="badge badge-success">Trade</span>' : ''}</td>
+          <td>${escapeHtml(c.phone || '—')}</td>
+          <td>${Number(c.credit_limit) > 0 ? money(c.credit_limit) : '<span style="color:var(--muted)">No limit</span>'}</td>
+          <td>${money(c.balance ?? 0)}</td>
+          <td data-overdue="${Number(c.id)}"></td>
+          <td><div class="row-actions" style="gap:6px;">
+            ${Number(c.balance) > 0 ? `<button class="btn btn-ghost btn-sm" data-pay-customer="${Number(c.id)}">Payment</button>` : ''}
+            <button class="btn btn-ghost btn-sm" data-statement="${Number(c.id)}">Statement</button>
+            ${Number(c.balance) > 0 && c.phone ? `<button class="btn btn-ghost btn-sm" data-remind="${Number(c.id)}">Remind</button>` : ''}
+          </div></td>
+        </tr>`).join('')
+      : `<tr><td colspan="6" class="empty-state">No credit customers yet.</td></tr>`;
+    if (window.loadDebtorsInfo) window.loadDebtorsInfo();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+let customerModalFromSale = false;
+
+let customerModalFromQuote = false;
+
+function openAddCustomer(fromSale, fromQuote){
+  customerModalFromSale = fromSale === true;
+  customerModalFromQuote = fromQuote === true;
+  document.getElementById('customer-name').value = '';
+  document.getElementById('customer-phone').value = '';
+  document.getElementById('customer-limit').value = '';
+  document.getElementById('customer-form-error').style.display = 'none';
+  document.getElementById('customer-modal-backdrop').classList.add('open');
+}
+
+document.getElementById('add-customer-btn').addEventListener('click', () => openAddCustomer(false));
+document.getElementById('customer-modal-close').addEventListener('click', () => document.getElementById('customer-modal-backdrop').classList.remove('open'));
+document.getElementById('customer-cancel-btn').addEventListener('click', () => document.getElementById('customer-modal-backdrop').classList.remove('open'));
+
+document.getElementById('customer-save-btn').addEventListener('click', async () => {
+  const errEl = document.getElementById('customer-form-error');
+  errEl.style.display = 'none';
+  const payload = {
+    name: document.getElementById('customer-name').value.trim(),
+    phone: document.getElementById('customer-phone').value.trim(),
+    credit_limit: document.getElementById('customer-limit').value || 0,
+    payment_terms_days: document.getElementById('customer-terms').value || 30,
+    customer_type: document.getElementById('customer-type').value,
+    birthday: document.getElementById('customer-birthday')?.value || undefined,
+  };
+  try {
+    const created = await api('/customers', { method: 'POST', body: JSON.stringify(payload) });
+    showToast('Customer added.');
+    document.getElementById('customer-modal-backdrop').classList.remove('open');
+    if (customerModalFromSale) {
+      // New customer added from the till: also put them in the credit list and choose them.
+      if (!allCustomers.some(c => c.id === created.id)) allCustomers.push(created);
+      const custSel = document.getElementById('pos-customer');
+      if (custSel && !custSel.querySelector(`option[value="${created.id}"]`)) custSel.insertAdjacentHTML('beforeend', `<option value="${created.id}">${escapeHtml(created.name)}${created.phone ? ' · ' + escapeHtml(created.phone) : ''}</option>`);
+      if (custSel && document.getElementById('pos-payment').value === 'credit') custSel.value = String(created.id);
+      document.getElementById('pos-selected-customer-id').value = created.id;
+      document.getElementById('pos-customer-summary-text').textContent = created.name;
+      document.getElementById('pos-customer-summary-text').style.color = 'var(--charcoal)';
+    } else if (customerModalFromQuote) {
+      document.getElementById('quote-selected-customer-id').value = created.id;
+      document.getElementById('quote-customer-summary-text').textContent = created.name;
+      document.getElementById('quote-customer-summary-text').style.color = 'var(--charcoal)';
+      allCustomers.push(created);
+    } else {
+      await loadCredit();
+    }
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+});
+
+let payingCustomerId = null;
+
+// Payment buttons carry only the customer id; the name is looked up here, so a
+// customer name can never be run as code.
+document.getElementById('credit-tbody').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pay-customer]');
+  if (!btn) return;
+  const customer = allCustomers.find(c => c.id === Number(btn.dataset.payCustomer));
+  if (customer) openPaymentModal(customer.id, customer.name);
+});
+
+function openPaymentModal(id, name){
+  payingCustomerId = id;
+  document.getElementById('payment-customer-label').textContent = `Customer: ${name}`;
+  document.getElementById('payment-amount').value = '';
+  document.getElementById('payment-note').value = '';
+  document.getElementById('payment-form-error').style.display = 'none';
+  document.getElementById('payment-modal-backdrop').classList.add('open');
+}
+
+document.getElementById('payment-modal-close').addEventListener('click', () => document.getElementById('payment-modal-backdrop').classList.remove('open'));
+document.getElementById('payment-cancel-btn').addEventListener('click', () => document.getElementById('payment-modal-backdrop').classList.remove('open'));
+
+document.getElementById('payment-save-btn').addEventListener('click', async () => {
+  const errEl = document.getElementById('payment-form-error');
+  errEl.style.display = 'none';
+  const payload = {
+    amount: document.getElementById('payment-amount').value,
+    method: document.getElementById('payment-method').value,
+    note: document.getElementById('payment-note').value.trim(),
+  };
+  try {
+    await api(`/customers/${payingCustomerId}?action=payment`, { method: 'POST', body: JSON.stringify(payload) });
+    showToast('Payment recorded.');
+    document.getElementById('payment-modal-backdrop').classList.remove('open');
+    await loadCredit();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+});
+
+/* ═══════════════════════ INIT ═══════════════════════ */
+checkSession();
+</script>
+<script src="/admin-frontend/business.js"></script>
+<script src="/admin-frontend/sheet.js"></script>
+<script src="/admin-frontend/switch.js"></script>
+<script src="/admin-frontend/extras.js"></script>
+<script src="/admin-frontend/growth.js"></script>
+<script src="/admin-frontend/more.js"></script>
+<script src="/admin-frontend/tabs.js"></script>
+<script src="/admin-frontend/workshop.js"></script>
+<script src="/admin-frontend/website.js"></script>
+<script src="/admin-frontend/pack.js"></script>
+<script src="/admin-frontend/quotes.js"></script>
+<script src="/admin-frontend/plus.js"></script>
+<script src="/admin-frontend/phone.js"></script>
+<script src="/admin-frontend/sturdy.js"></script>
+<script src="/admin-frontend/till.js"></script>
+<script src="/admin-frontend/bigpack.js"></script>
+<script src="/admin-frontend/catalogue.js"></script>
+<script src="/admin-frontend/counter.js"></script>
+<script src="/admin-frontend/menu.js"></script>
+<script src="/admin-frontend/care.js"></script>
+</body>
+</html>

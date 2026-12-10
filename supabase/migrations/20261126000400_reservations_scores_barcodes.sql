@@ -1,0 +1,5 @@
+-- Applied to the live database on 2026-11-26 as "reservations_scores_barcodes":
+--   products.barcode (unique when set); web_orders table; reserve_items(...) — the only function the
+--   public website may call: validates name, Kenyan phone, products and quantities, and limits use
+--   (3 per phone per hour, 30 site-wide per 10 minutes); customer_scores() — payment grade (A/B/C/New)
+--   and fundi tier (Member/Silver 50k/Gold 150k in 30 days). Full SQL: Supabase → Database → Migrations.

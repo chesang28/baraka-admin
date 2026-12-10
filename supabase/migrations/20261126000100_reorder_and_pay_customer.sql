@@ -1,0 +1,5 @@
+-- Applied to the live database on 2026-11-26 after 20261126000000_business_features.sql.
+-- 1) reorder_suggestions: low-stock items with no recent sales suggest refilling to 2x the alert level.
+-- 2) pay_customer: a customer's payment settles their oldest unpaid sales first.
+-- The exact SQL is in Supabase → Database → Migrations
+-- ("reorder_minimum_for_low_stock" and "pay_customer_oldest_first").

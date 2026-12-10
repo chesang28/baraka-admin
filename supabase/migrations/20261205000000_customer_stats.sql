@@ -1,0 +1,2 @@
+-- customer_stats(): purchases, total spent, average, last purchase and top items per customer (applied live).
+-- See the live definition for the full function.

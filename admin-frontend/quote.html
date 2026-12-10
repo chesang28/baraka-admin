@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Quotation — Baraka West Mini Hardware</title>
+<style>
+  :root{--bg:#F5F0E6;--card:#fff;--ink:#221D1A;--muted:#7a6b5b;--line:#E7DFD1;--gold:#C9A15D;--brown:#3B2A20;--red:#B3453A;--green:#2F6A4F;}
+  @media (prefers-color-scheme: dark){:root{--bg:#15110E;--card:#211A15;--ink:#EDE6DA;--muted:#A99B88;--line:#3A3029;--brown:#0E0A08;--red:#E0736A;--green:#6CC197;}}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:var(--brown);color:#F5F0E6;padding:18px 16px;} header b{font-family:Georgia,serif;font-size:18px;letter-spacing:.02em;}
+  main{max-width:560px;margin:0 auto;padding:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .big{font-family:Georgia,serif;font-size:34px;margin:4px 0;} .muted{color:var(--muted);font-size:13px;}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;} .row:last-child{border-bottom:0;}
+  h2{font-size:15px;margin:0 0 8px;} .owed{color:var(--red);} .ok{color:var(--green);}
+  a.btn{display:block;text-align:center;background:var(--gold);color:#16110D;font-weight:700;text-decoration:none;padding:13px;border-radius:999px;margin-top:6px;}
+</style>
+</head>
+<body>
+<header><b>Baraka West Mini Hardware</b><div style="font-size:12px;opacity:.75;">Kabarnet · your quotation</div></header>
+<main id="app"><div class="card">Loading your quotation…</div></main>
+<script>
+  const SUPABASE_URL = "https://aubtwybsclkydyqqciln.supabase.co";
+  const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1YnR3eWJzY2xreWR5cXFjaWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODE0NjUsImV4cCI6MjExMjQ1NzQ2NX0.tlq6k7WbVMWq7AWt71CeR8CLNJ-pGZ6tSY7G5fMnhj0";
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => 'KSh ' + Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 2 });
+  const day = (d) => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const token = location.pathname.split('/').filter(Boolean).pop() || new URLSearchParams(location.search).get('t') || '';
+  const call = (fn) => fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST',
+    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token }) });
+  const STATUS = { open: ['Open', 'ok'], done: ['Order placed — asante!', 'ok'], declined: ['Closed', 'owed'], expired: ['Expired — ask us for a new price', 'owed'] };
+  async function load() {
+    const app = document.getElementById('app');
+    try {
+      const res = await call('quote_public');
+      if (!res.ok) throw new Error('not found');
+      const q = await res.json();
+      const [label, cls] = STATUS[q.status] || STATUS.open;
+      const subtotal = q.items.reduce((s, i) => s + Number(i.line_total), 0);
+      const wa = 'https://wa.me/' + q.shop.whatsapp + '?text=' + encodeURIComponent('Hi Baraka West Mini Hardware, about quotation ' + q.number + ': ');
+      app.innerHTML = `
+        <div class="card"><div class="muted">Quotation ${esc(q.number)} · ${esc(day(q.date))}${q.branch ? ' · ' + esc(q.branch) : ''}</div>
+          <div style="font-size:15px;margin-top:6px;">Habari ${esc(q.customer)}, here is your price:</div>
+          <div class="big">${money(q.total)}</div>
+          <div class="${cls}" style="font-weight:600;font-size:14px;">${esc(label)}</div>
+          ${q.status === 'open' ? `<div class="muted" style="margin-top:4px;">Prices held until <b>${esc(day(q.valid_until))}</b>.</div>` : ''}</div>
+        <div class="card"><h2>What is included</h2>
+          ${q.items.map(i => `<div class="row"><span>${esc(Number(i.quantity))} × ${esc(i.name)}${i.kind === 'custom' ? '' : ''}<br><span class="muted">${money(i.unit_price)} each</span></span><b>${money(i.line_total)}</b></div>`).join('')}
+          ${Number(q.discount) > 0 ? `<div class="row"><span>Subtotal</span><span>${money(subtotal)}</span></div><div class="row ok"><span>Discount</span><span>− ${money(q.discount)}</span></div>` : ''}
+          <div class="row" style="font-size:16px;"><b>Total</b><b>${money(q.total)}</b></div></div>
+        ${q.notes ? `<div class="card"><h2>Notes</h2><div style="white-space:pre-line;font-size:14px;">${esc(q.notes)}</div></div>` : ''}
+        ${q.status === 'open' ? (q.accepted_online
+          ? `<div class="card ok" style="font-weight:600;">You accepted this quotation. We will call you to arrange the deposit and delivery or collection.</div>`
+          : `<a class="btn" href="#" id="accept">Accept this quotation</a><p class="muted" style="text-align:center;">This tells the shop to go ahead. A deposit confirms the order.</p>`) : ''}
+        <div id="paybox"></div>
+        <a class="btn" style="background:transparent;border:1px solid var(--line);color:var(--ink);" href="${wa}">Ask a question on WhatsApp</a>
+        <p class="muted" style="text-align:center;margin-top:14px;">Call ${esc(q.shop.phone)} · ${esc(q.shop.name)}</p>`;
+      if (q.status === 'open') drawPay(q);
+      document.getElementById('accept')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.target.textContent = 'Sending…';
+        const r = await call('quote_accept');
+        if (!r.ok) { e.target.textContent = 'Could not send — please WhatsApp us'; return; }
+        load();
+      });
+    } catch (err) {
+      app.innerHTML = '<div class="card">This quotation link is not valid. Please ask the shop to send it again.</div>';
+    }
+  }
+  // Pay a deposit by M-Pesa: the prompt comes to the customer's phone (when the shop has switched it on).
+  async function drawPay(q) {
+    let cfg = {};
+    try { cfg = await (await fetch('/api/business?resource=pay')).json(); } catch (e) {}
+    if (!cfg.enabled) return;
+    const box = document.getElementById('paybox');
+    const half = Math.ceil(Number(q.total) / 2 / 10) * 10;
+    box.innerHTML = `<div class="card"><h2>Pay a deposit by M-Pesa</h2>
+      <div class="muted" style="margin-bottom:8px;">A prompt comes to your phone — enter your M-Pesa PIN to pay. The deposit confirms your order.</div>
+      <input id="payphone" type="tel" placeholder="07xx xxx xxx" maxlength="15" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px;">
+      <input id="payamt" type="number" min="1" step="1" value="${half}" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px;">
+      <a class="btn" href="#" id="paybtn">Send M-Pesa prompt</a><div id="paynote" class="muted" style="text-align:center;"></div></div>`;
+    document.getElementById('paybtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const note = document.getElementById('paynote'), phone = document.getElementById('payphone').value.trim();
+      note.textContent = 'Sending…';
+      const r = await fetch('/api/business?resource=pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: token, phone, amount: Number(document.getElementById('payamt').value) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { note.textContent = j.error || 'Could not send the prompt.'; return; }
+      note.textContent = 'Check your phone and enter your M-Pesa PIN…';
+      const started = Date.now();
+      const t = setInterval(async () => {
+        if (Date.now() - started > 120000) { clearInterval(t); note.textContent = 'No answer yet. If you paid, the shop will see it — or try again.'; return; }
+        const s = await (await fetch(`/api/business?resource=pay&id=${j.id}&phone=${encodeURIComponent(phone)}`)).json().catch(() => ({}));
+        if (s.status === 'paid') { clearInterval(t); document.getElementById('paybox').innerHTML = `<div class="card ok" style="font-weight:600;">Deposit received — asante! M-Pesa code ${esc(s.receipt || '')}. We will call you about the next step.</div>`; }
+        if (s.status === 'failed') { clearInterval(t); note.textContent = 'The payment was not completed. You can try again.'; }
+      }, 3000);
+    });
+  }
+  load();
+</script>
+</body>
+</html>
