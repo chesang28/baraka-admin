@@ -567,7 +567,7 @@ async function report(req, res, admin) {
 }
 
 // The shop's website may call the deposit-payment endpoint (and nothing else) from the browser.
-const SITE_ORIGINS = (process.env.SITE_ORIGINS || 'https://barakamini-main-website.vercel.app').split(',').map(x => x.trim()).filter(Boolean);
+const SITE_ORIGINS = (process.env.SITE_ORIGINS || 'https://baraka-website-six.vercel.app').split(',').map(x => x.trim()).filter(Boolean);
 
 module.exports = async (req, res) => {
   if (req.query?.resource === 'pay' && SITE_ORIGINS.includes(req.headers.origin)) {

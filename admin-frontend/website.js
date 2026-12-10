@@ -7,7 +7,7 @@ const LABOUR_LABELS = {
   sofa1: '1-seater sofa chair', sofa3: '3-seater sofa', sofa7: '7-seater sofa set', diningchair: 'Dining chair (seat + back)',
   headboard: 'King headboard', 'mattress-king': 'King mattress cover', cushion: 'Custom cushion (each)',
 };
-const SITE_URL = 'https://barakamini-main-website.vercel.app';
+const SITE_URL = 'https://baraka-website-six.vercel.app';
 let siteData = null;
 
 async function renderWebsite() {
