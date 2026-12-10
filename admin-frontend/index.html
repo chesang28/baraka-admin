@@ -204,8 +204,15 @@
   #receipt-card .r-head .name{font-weight:700; font-size:17px; color:var(--espresso);}
   #receipt-card .r-head .sub{font-size:11.5px; color:var(--gold-deep); font-family:'Inter',sans-serif;}
   #receipt-card hr{border:none; border-top:1px dashed var(--line); margin:12px 0;}
-  #receipt-card table{width:100%; font-size:14px; font-family:'Inter',sans-serif;}
-  #receipt-card table td{padding:4px 0; border:none;}
+  #receipt-card{max-height:calc(100vh - 40px); overflow-y:auto;}
+  #receipt-card table{width:100%; min-width:0; table-layout:fixed; font-size:14px; font-family:'Inter',sans-serif;}
+  #receipt-card table td{padding:4px 0; border:none; vertical-align:top;}
+  #receipt-card table td:first-child{width:84px; color:var(--muted);}
+  #receipt-card table td:last-child{overflow-wrap:anywhere;}
+  /* Receipt buttons: two per row, Close across the bottom — never wider than the receipt. */
+  #receipt-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
+  #receipt-actions .btn{flex:1 1 calc(50% - 4px); width:auto; margin:0 !important; min-height:44px; white-space:normal;}
+  #receipt-actions #receipt-close-btn{flex-basis:100%; order:9;}
   .r-total{display:flex; justify-content:space-between; font-size:17px; font-weight:700; color:var(--espresso);}
   .r-id{font-size:10.5px; color:var(--muted); text-align:center; margin-top:10px; font-family:'Inter',sans-serif;}
 
@@ -961,10 +968,10 @@
     <hr>
     <div class="r-total"><span>Total</span><span id="receipt-total"></span></div>
     <div class="r-id" id="receipt-sale-id"></div>
-    <div style="display:flex; gap:10px; margin-top:20px;">
-      <button class="btn btn-ghost" style="flex:1;" onclick="window.print()">Print</button>
-      <button class="btn btn-ghost" style="flex:1;" id="receipt-wa-btn">WhatsApp</button>
-      <button class="btn btn-primary" style="flex:1;" id="receipt-close-btn">Close</button>
+    <div id="receipt-actions">
+      <button class="btn btn-ghost" onclick="window.print()">Print</button>
+      <button class="btn btn-ghost" id="receipt-wa-btn">WhatsApp</button>
+      <button class="btn btn-primary" id="receipt-close-btn">Close</button>
     </div>
   </div>
 </div>

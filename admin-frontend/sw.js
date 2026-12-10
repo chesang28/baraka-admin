@@ -3,7 +3,7 @@
    - Products and customers: last copy kept so the till can still search and sell offline.
    - Everything else (sales, reports, payments) always goes to the server; sales made
      offline are queued by the page itself (switch.js) and sent when back online. */
-const VERSION = 'baraka-v24';
+const VERSION = 'baraka-v25';
 const SHELL = ['/', '/admin-frontend/index.html', '/admin-frontend/business.js', '/admin-frontend/sheet.js', '/admin-frontend/switch.js', '/admin-frontend/extras.js', '/admin-frontend/growth.js', '/admin-frontend/more.js', '/admin-frontend/tabs.js', '/admin-frontend/workshop.js', '/admin-frontend/website.js', '/admin-frontend/pack.js', '/admin-frontend/quotes.js', '/admin-frontend/plus.js', '/admin-frontend/phone.js', '/admin-frontend/sturdy.js', '/admin-frontend/till.js', '/admin-frontend/bigpack.js', '/admin-frontend/catalogue.js', '/admin-frontend/counter.js', '/admin-frontend/paybuttons.js', '/admin-frontend/menu.js', '/admin-frontend/care.js',
   '/admin-frontend/manifest.webmanifest', '/admin-frontend/icon-192.png'];
 const DATA_CACHE = 'baraka-data';

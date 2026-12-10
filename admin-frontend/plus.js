@@ -266,8 +266,8 @@ function printWithRawBT(r) {
 (function addPrintButtons() {
   const wa = document.getElementById('receipt-wa-btn');
   if (!wa || document.getElementById('receipt-print-btn')) return;
-  wa.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-ghost" id="receipt-print-btn" style="margin-top:8px;">🖨 Print receipt</button>
-    <button type="button" class="btn btn-ghost btn-sm" id="receipt-rawbt-btn" style="margin-top:6px; width:auto;">Print with RawBT app</button>`);
+  wa.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-ghost" id="receipt-print-btn">🖨 Bluetooth printer</button>
+    <button type="button" class="btn btn-ghost" id="receipt-rawbt-btn">Print with RawBT</button>`);
   document.getElementById('receipt-print-btn').addEventListener('click', async () => {
     if (!window.lastReceipt) return;
     try { await printReceipt(window.lastReceipt); showToast('Receipt printed.'); }
