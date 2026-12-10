@@ -340,7 +340,7 @@ document.getElementById('pos-cart-list')?.addEventListener('click', async (e) =>
   try { rolls = (await api(`/business?resource=rolls${window.sellingBranchId ? `&branch_id=${sellingBranchId()}` : ''}`)).filter(r => r.product_id === item.product_id && Number(r.remaining) > 0); } catch (_) {}
   const m = openModal({ title: `Whole roll — ${item.name}`, submitLabel: 'Sell this roll',
     body: `${rolls.length ? `<p style="font-size:13.5px; margin:-4px 0 8px;">Tap the roll the customer is taking:</p>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">${rolls.map(r => `<button type="button" class="btn btn-ghost btn-sm" style="width:auto;" data-roll-len="${Number(r.remaining)}">${escapeHtml(r.label || 'Roll')} · ${fmtQty(r.remaining)} ${escapeHtml(u)}</button>`).join('')}</div>`
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">${rolls.map(r => `<button type="button" class="btn btn-ghost btn-sm" style="width:auto;" data-roll-len="${Number(r.remaining)}" data-roll-id="${Number(r.roll_id)}">${escapeHtml(r.label || 'Roll')} · ${fmtQty(r.remaining)} ${escapeHtml(u)}</button>`).join('')}</div>`
         : `<p style="font-size:13px; color:var(--muted); margin:-4px 0 8px;">Measure or read the length on the roll's label. (Register rolls on the Offcuts &amp; rolls page to pick them here.)</p>`}
       <div class="field"><label>Length on this roll (${escapeHtml(u)})</label><input name="len" type="number" min="0.01" step="0.01" required value="${rolls.length === 1 ? Number(rolls[0].remaining) : ''}" placeholder="e.g. 46.5"></div>
       <div id="roll-price" style="font-size:14px; font-weight:600;"></div>`,
@@ -348,13 +348,16 @@ document.getElementById('pos-cart-list')?.addEventListener('click', async (e) =>
       const len = Math.round(Number(form.elements.len.value) * 100) / 100;
       if (!(len > 0)) throw new Error('Type the length on the roll.');
       if (len > item.stock) throw new Error(`Only ${item.stock} ${u} of ${item.name} in stock.`);
+      const pick = rolls.find(r => Number(r.roll_id) === Number(form.dataset.rollId) && Number(r.remaining) === len);
       item.qty = len;
       item.rollLen = len;
+      item.rollId = pick ? Number(pick.roll_id) : null;
       renderPosCart();
     } });
   const len = m.form.elements.len;
+  if (rolls.length === 1) m.form.dataset.rollId = rolls[0].roll_id;
   const show = () => { const v = Number(len.value); document.getElementById('roll-price').textContent = v > 0 ? `${v} ${u} × ${money(window.posPrice ? posPrice(item) : item.price)} = ${money(Math.round(v * (window.posPrice ? posPrice(item) : item.price)))}` : ''; };
-  m.form.addEventListener('click', (ev) => { const r = ev.target.closest('[data-roll-len]'); if (r) { len.value = r.dataset.rollLen; show(); } });
+  m.form.addEventListener('click', (ev) => { const r = ev.target.closest('[data-roll-len]'); if (r) { len.value = r.dataset.rollLen; m.form.dataset.rollId = r.dataset.rollId; show(); } });
   len.addEventListener('input', show);
   show();
 });
@@ -379,6 +382,8 @@ api = async function (path, options = {}) {
       const body = JSON.parse(options.body);
       let changed = false;
       (body.items || []).forEach(i => { const c = posCart.find(x => x.product_id === i.product_id && x.altUnit); if (c) { i.unit = c.altUnit.name; changed = true; } });
+      // A picked whole roll: the server marks that exact roll finished.
+      (body.items || []).forEach(i => { const c = posCart.find(x => x.product_id === i.product_id && x.rollId && x.rollLen === x.qty && !x.altUnit); if (c && !i.unit) { i.roll_id = c.rollId; changed = true; } });
       if (changed) options = { ...options, body: JSON.stringify(body) };
     } catch (_) {}
   }

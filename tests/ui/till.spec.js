@@ -168,6 +168,14 @@ module.exports = async function (BASE) {
   ok((await total()).includes('30,050'), 'total 29,400 + glue 650 = 30,050');
   await page.evaluate(() => setPosCartQty(1, 5));
   ok((await page.textContent('[data-whole-roll="1"]')).trim() === 'Whole roll', 'changing the metres by hand drops the roll label');
+  await page.click('[data-whole-roll="1"]'); await page.waitForTimeout(600);
+  md = page.locator('.modal-backdrop.open').last();
+  await md.locator('button[type=submit]').click(); await page.waitForTimeout(400);
+  await page.click('[data-pay="cash"]'); await page.click('#pos-confirm-btn'); await page.waitForTimeout(700);
+  const rs = posts.filter(p => p.p === '/api/orders').pop()?.body;
+  const vl = rs?.items.find(i => i.product_id === 1);
+  ok(vl && vl.quantity === 31.5 && vl.roll_id === 7, 'sale sends the picked roll (Roll A, 31.5 m) so it is marked finished');
+  ok(!rs.items.find(i => i.product_id === 3).roll_id, 'other lines carry no roll');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close();
   return f;

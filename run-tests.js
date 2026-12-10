@@ -543,6 +543,21 @@ async function run() {
   assert(r.statusCode === 400, 'unknown branch rejected');
   r = await call(orders, { method: 'POST', body: { items: [{ product_id: sellable.id, quantity: 1 }], payment_method: 'cash' }, headers: as(token) });
   assert(lastRpc.order.p_branch_id === 1, 'no branch chosen means the main branch');
+  // Whole roll picked at the till: that exact roll is finished, the others keep their lengths.
+  mockDb._tables.rolls = [{ id: 71, product_id: sellable.id, branch_id: 1, length: 46 }, { id: 73, product_id: sellable.id, branch_id: 1, length: 46.5 }];
+  const realCreate = mockDb._rpcs.create_order;
+  mockDb._registerRpc('create_order', (p) => { lastRpc.order = p; return { data: { order_id: 900, order_number: '#R', total_amount: 1 }, error: null }; });
+  const realPay = mockDb._rpcs.record_order_payment;
+  mockDb._registerRpc('record_order_payment', () => ({ data: null, error: null }));
+  mockDb._registerRpc('roll_status', (p, t) => ({ data: t.rolls.filter(x => x.branch_id === (p.p_branch_id || 1)).map(x => ({ roll_id: x.id, product_id: x.product_id, remaining: x.id === 71 ? 31.5 : x.length })), error: null }));
+  r = await call(orders, { method: 'POST', body: { items: [{ product_id: sellable.id, quantity: 2, roll_id: 73 }], payment_method: 'cash' }, headers: as(cashierToken) });
+  assert(r.statusCode === 201 && mockDb._tables.rolls.length === 2, 'a roll id with a smaller quantity than the roll does not finish the roll');
+  r = await call(orders, { method: 'POST', body: { items: [{ product_id: sellable.id, quantity: 46.5, roll_id: 73 }], payment_method: 'cash' }, headers: as(cashierToken) });
+  assert(r.statusCode === 201 && mockDb._tables.rolls.map(x => x.id).join() === '71', 'selling the whole picked roll (46.5 m) removes that roll, the older one stays');
+  r = await call(orders, { method: 'POST', body: { items: [{ product_id: sellable.id + 1000, quantity: 31.5, roll_id: 71 }], payment_method: 'cash' }, headers: as(cashierToken) });
+  assert(mockDb._tables.rolls.length === 1, "another product's sale cannot finish a roll");
+  mockDb._registerRpc('create_order', realCreate);
+  if (realPay) mockDb._registerRpc('record_order_payment', realPay); else delete mockDb._rpcs.record_order_payment;
   r = await call(business, { method: 'POST', query: { resource: 'transfers' }, body: { from_branch_id: 1, to_branch_id: 1, items: [{ product_id: sellable.id, quantity: 2 }] }, headers: as(token) });
   assert(r.statusCode === 400, 'cannot move stock to the same branch');
   r = await call(business, { method: 'POST', query: { resource: 'transfers' }, body: { from_branch_id: 1, to_branch_id: 2, items: [{ product_id: sellable.id, quantity: 2.5 }] }, headers: as(token) });
