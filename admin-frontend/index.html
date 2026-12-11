@@ -886,6 +886,7 @@
       <div class="field"><label>Size / measurement (optional)</label><input type="text" id="product-size" placeholder="e.g. 4x6 ft, 3 metres, 2 inch - Medium"></div>
       <div class="field"><label>Barcode (optional)</label><div style="display:flex; gap:6px;"><input type="text" id="product-barcode" maxlength="40" placeholder="Scan or type"><button type="button" class="btn btn-ghost btn-sm" id="product-barcode-scan" style="width:auto;">Scan</button></div></div>
     </div>
+    <div class="field"><label>Family (optional) — sizes with the same family show as one row</label><input type="text" id="product-group" maxlength="60" list="product-group-list" placeholder="e.g. Johari mattresses"><datalist id="product-group-list"></datalist></div>
     <div class="field"><label>Cost price (KSh) — for profit margin, optional</label><input type="number" id="product-cost" min="0" step="0.01"></div>
     <div class="field">
       <label>Product photo (optional)</label>
@@ -1351,29 +1352,69 @@ function renderProductsTable(){
           : `<span class="badge badge-success">In stock</span>`;
   }
 
-  mobileList.innerHTML = rows.map(p => `
-    <div class="m-card" onclick="openEditProduct(${p.id})">
+  // Sizes of one family (same group_name) show as one row that opens to list every size.
+  const items = [], groups = new Map();
+  rows.forEach(p => {
+    const g = (p.group_name || '').trim();
+    if (!g) { items.push({ p }); return; }
+    const key = g.toLowerCase();
+    if (!groups.has(key)) { const grp = { name: g, list: [] }; groups.set(key, grp); items.push({ grp }); }
+    groups.get(key).list.push(p);
+  });
+  items.forEach(it => { if (it.grp && it.grp.list.length === 1) { it.p = it.grp.list[0]; delete it.grp; } });
+  const openNow = search !== '';
+  const fmtQty = n => Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 2 });
+  function groupSummary(grp){
+    const prices = grp.list.map(p => Number(p.price) || 0).filter(n => n > 0);
+    const lo = prices.length ? Math.min(...prices) : 0, hi = prices.length ? Math.max(...prices) : 0;
+    const stock = grp.list.reduce((t, p) => t + (Number(p.stock_quantity) || 0), 0);
+    const inStock = grp.list.filter(p => Number(p.stock_quantity) > 0).length;
+    const img = (grp.list.find(p => p.image_url) || {}).image_url;
+    const cats = [...new Set(grp.list.map(p => p.category))];
+    const badge = stock <= 0 ? `<span class="badge badge-danger">Out of stock</span>`
+      : `<span class="badge badge-success">${inStock} of ${grp.list.length} in stock</span>`;
+    return { price: !prices.length ? '—' : lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`, stock, img, cat: cats.join(', '), badge };
+  }
+  const gid = name => 'grp-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  function mobileCard(p, sub){
+    return `
+    <div class="m-card${sub ? ' m-card-sub' : ''}" onclick="openEditProduct(${p.id})" ${sub ? 'style="margin-left:18px;"' : ''}>
       <div class="m-thumb" style="background-image:url('${cssImageUrl(p.image_url)}')"></div>
       <div class="m-info">
-        <div class="m-title">${escapeHtml(p.name)}</div>
-        <div class="m-sub">${escapeHtml(p.category)}${p.size ? ' · ' + escapeHtml(p.size) : ''}</div>
+        <div class="m-title">${escapeHtml(sub && p.size ? p.size : p.name)}</div>
+        <div class="m-sub">${sub ? escapeHtml(p.name) : escapeHtml(p.category) + (p.size ? ' · ' + escapeHtml(p.size) : '')}</div>
       </div>
       <div class="m-right">
         <div class="m-price">${money(p.price)}</div>
         <div style="margin-top:4px;">${statusBadgeFor(p)}</div>
       </div>
-    </div>
-  `).join('');
-
-  tbody.innerHTML = rows.map(p => {
+    </div>`;
+  }
+  mobileList.innerHTML = items.map(it => {
+    if (!it.grp) return mobileCard(it.p, false);
+    const s = groupSummary(it.grp), id = gid(it.grp.name);
     return `
-      <tr>
+    <div class="m-card" onclick="toggleProductGroup('${id}')" style="cursor:pointer;">
+      <div class="m-thumb" style="background-image:url('${cssImageUrl(s.img)}')"></div>
+      <div class="m-info">
+        <div class="m-title">${escapeHtml(it.grp.name)} <span style="color:var(--muted); font-weight:400;">&#9662;</span></div>
+        <div class="m-sub">${it.grp.list.length} sizes · ${fmtQty(s.stock)} in stock</div>
+      </div>
+      <div class="m-right"><div class="m-price">${s.price}</div><div style="margin-top:4px;">${s.badge}</div></div>
+    </div>
+    <div class="${id}" style="display:${openNow ? 'block' : 'none'};">${it.grp.list.map(p => mobileCard(p, true)).join('')}</div>`;
+  }).join('');
+
+  function productRow(p, sub, id){
+    return `
+      <tr${sub ? ` class="${id}" style="display:${openNow ? '' : 'none'}; background:var(--paper, #faf7f1);"` : ''}>
         <td>
-          <div class="prod-name-cell">
+          <div class="prod-name-cell" ${sub ? 'style="padding-left:28px;"' : ''}>
             <div class="prod-thumb" style="background-image:url('${cssImageUrl(p.image_url)}')"></div>
             <div>
-              <div>${escapeHtml(p.name)}</div>
-              ${p.size ? `<div class="meta">${escapeHtml(p.size)}</div>` : ''}
+              <div>${escapeHtml(sub && p.size ? p.size : p.name)}</div>
+              ${sub ? `<div class="meta">${escapeHtml(p.name)}</div>` : p.size ? `<div class="meta">${escapeHtml(p.size)}</div>` : ''}
             </div>
           </div>
         </td>
@@ -1389,8 +1430,38 @@ function renderProductsTable(){
           </div>
         </td>
       </tr>`;
+  }
+  tbody.innerHTML = items.map(it => {
+    if (!it.grp) return productRow(it.p, false);
+    const s = groupSummary(it.grp), id = gid(it.grp.name);
+    return `
+      <tr onclick="toggleProductGroup('${id}')" style="cursor:pointer;" title="Show every size">
+        <td>
+          <div class="prod-name-cell">
+            <div class="prod-thumb" style="background-image:url('${cssImageUrl(s.img)}')"></div>
+            <div>
+              <div><strong>${escapeHtml(it.grp.name)}</strong> <span style="color:var(--muted);">&#9662;</span></div>
+              <div class="meta">${it.grp.list.length} sizes</div>
+            </div>
+          </div>
+        </td>
+        <td>${escapeHtml(s.cat)}</td>
+        <td>${s.price}</td>
+        <td>${fmtQty(s.stock)}</td>
+        <td>${s.badge}</td>
+        <td></td>
+      </tr>` + it.grp.list.map(p => productRow(p, true, id)).join('');
   }).join('');
   if (window.applyRole) window.applyRole(currentAdmin?.role);
+}
+
+function toggleProductGroup(id){
+  document.querySelectorAll('.' + id).forEach(el => { el.style.display = el.style.display === 'none' ? '' : 'none'; });
+}
+
+function fillGroupList(){
+  const names = [...new Set(allProducts.map(p => (p.group_name || '').trim()).filter(Boolean))].sort();
+  document.getElementById('product-group-list').innerHTML = names.map(n => `<option value="${escapeHtml(n)}">`).join('');
 }
 
 const BARAKA_CATALOG = [
@@ -1453,7 +1524,8 @@ let editingProductId = null;
 function openAddProduct(){
   editingProductId = null;
   document.getElementById('product-modal-title').textContent = 'Add product';
-  ['product-name','product-price','product-trade-price','product-stock','product-cost','product-image-url','product-description','product-size','product-barcode'].forEach(id => document.getElementById(id).value = '');
+  ['product-name','product-price','product-trade-price','product-stock','product-cost','product-image-url','product-description','product-size','product-barcode','product-group'].forEach(id => document.getElementById(id).value = '');
+  fillGroupList();
   document.getElementById('product-unit').value = 'piece';
   document.getElementById('product-image-file').value = '';
   document.getElementById('product-image-preview').style.display = 'none';
@@ -1480,6 +1552,8 @@ function openEditProduct(id){
   document.getElementById('product-image-url').value = p.image_url ?? '';
   document.getElementById('product-description').value = p.description ?? '';
   document.getElementById('product-size').value = p.size ?? '';
+  document.getElementById('product-group').value = p.group_name ?? '';
+  fillGroupList();
   document.getElementById('product-image-file').value = '';
   if (p.image_url) {
     document.getElementById('product-image-preview-img').src = p.image_url;
@@ -1542,6 +1616,7 @@ document.getElementById('product-save-btn').addEventListener('click', async () =
     image_url: document.getElementById('product-image-url').value.trim(),
     description: document.getElementById('product-description').value.trim(),
     size: document.getElementById('product-size').value.trim(),
+    group_name: document.getElementById('product-group').value.trim(),
   };
   try {
     let productId = editingProductId;

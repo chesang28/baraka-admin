@@ -92,6 +92,8 @@ function validateProductInput(body, { partial = false } = {}) {
     else clean.image_url = url || null;
   }
   if (body.size !== undefined) clean.size = String(body.size ?? '').trim().slice(0, 100);
+  // Family the product belongs to (e.g. 'Johari mattresses'); the stock list shows a family as one row.
+  if (body.group_name !== undefined) clean.group_name = String(body.group_name ?? '').trim().replace(/\s+/g, ' ').slice(0, 60) || null;
   // Other ways the product is sold, e.g. fabric per metre as well as by the roll: [{ name: 'roll', factor: 64, price: 27000 }]
   // factor = how many of the main unit one of these is (1 kg = 0.02 bag).
   if (body.units !== undefined) {
