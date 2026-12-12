@@ -643,8 +643,8 @@
         <div class="card" style="padding:0;">
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
-              <tbody id="products-tbody"><tr><td colspan="6" class="empty-state">Loading products...</td></tr></tbody>
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th data-roles="owner,manager">Buying price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+              <tbody id="products-tbody"><tr><td colspan="7" class="empty-state">Loading products...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1336,7 +1336,7 @@ function renderProductsTable(){
   const tbody = document.getElementById('products-tbody');
   const mobileList = document.getElementById('products-mobile-list');
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No products found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No products found.</td></tr>`;
     mobileList.innerHTML = `<div class="empty-state">No products found.</div>`;
     return;
   }
@@ -1376,6 +1376,20 @@ function renderProductsTable(){
     return { price: !prices.length ? '—' : lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`, stock, img, cat: cats.join(', '), badge };
   }
   const gid = name => 'grp-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  // Buying price + profit per item (owner and manager only; hidden for cashiers by applyRole).
+  function costCell(p){
+    const cost = Number(p.cost_price) || 0, price = Number(p.price) || 0;
+    if (cost <= 0) return `<span style="color:var(--muted);" title="Buying price not set yet">—</span>`;
+    const gain = price - cost, pct = price > 0 ? Math.round(gain / price * 100) : 0;
+    const col = gain < 0 ? 'var(--danger, #c0392b)' : 'var(--success, #1e8e3e)';
+    return `${money(cost)}<div class="meta" style="color:${col};">${gain < 0 ? 'Loss ' : 'Profit '}${money(Math.abs(gain))} (${pct}%)</div>`;
+  }
+  function groupCost(grp){
+    const c = grp.list.map(p => Number(p.cost_price) || 0).filter(n => n > 0);
+    if (!c.length) return `<span style="color:var(--muted);">—</span>`;
+    const lo = Math.min(...c), hi = Math.max(...c);
+    return (lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`) + (c.length < grp.list.length ? `<div class="meta">${grp.list.length - c.length} not set</div>` : '');
+  }
 
   function mobileCard(p, sub){
     return `
@@ -1387,6 +1401,7 @@ function renderProductsTable(){
       </div>
       <div class="m-right">
         <div class="m-price">${money(p.price)}</div>
+        ${Number(p.cost_price) > 0 ? `<div class="meta" data-roles="owner,manager" style="font-size:11.5px;">Buys at ${money(p.cost_price)}</div>` : ''}
         <div style="margin-top:4px;">${statusBadgeFor(p)}</div>
       </div>
     </div>`;
@@ -1420,6 +1435,7 @@ function renderProductsTable(){
         </td>
         <td>${escapeHtml(p.category)}</td>
         <td>${money(p.price)}</td>
+        <td data-roles="owner,manager">${costCell(p)}</td>
         <td>${window.stockCell ? stockCell(p) : p.stock_quantity}</td>
         <td>${statusBadgeFor(p)}</td>
         <td>
@@ -1447,6 +1463,7 @@ function renderProductsTable(){
         </td>
         <td>${escapeHtml(s.cat)}</td>
         <td>${s.price}</td>
+        <td data-roles="owner,manager">${groupCost(it.grp)}</td>
         <td>${fmtQty(s.stock)}</td>
         <td>${s.badge}</td>
         <td></td>

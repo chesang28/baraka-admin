@@ -1,7 +1,7 @@
 // node tests/ui/run.js — opens the admin in a real (headless) browser and clicks through it.
 const path = require('path');
 const { start } = require('./server');
-const specs = ['sturdy.spec.js', 'till.spec.js', 'bigpack.spec.js', 'menu.spec.js', 'care.spec.js', 'counter.spec.js', 'groups.spec.js'];
+const specs = ['sturdy.spec.js', 'till.spec.js', 'bigpack.spec.js', 'menu.spec.js', 'care.spec.js', 'counter.spec.js', 'groups.spec.js', 'buying.spec.js'];
 (async () => {
   const server = await start(8768);
   let failed = 0;
